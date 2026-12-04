@@ -6,10 +6,10 @@ import { ProjectPost } from './ProjectPost';
 export const ProjectList = ({ projects = [], removeProject }) => {
     if (!projects || projects.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center p-12 bg-white rounded-2xl shadow-sm border border-zinc-200 text-center max-w-md mx-auto my-12">
+            <div className="flex flex-col items-center justify-center p-12 bg-zinc-900 rounded-2xl shadow-lg border border-zinc-800 text-center max-w-md mx-auto my-12">
                 <span className="text-5xl mb-3">📁</span>
-                <h3 className="text-lg font-bold text-zinc-800 mb-1">No hay proyectos disponibles</h3>
-                <p className="text-xs text-zinc-500 mb-6">Sé el primero en compartir tu trabajo con la comunidad.</p>
+                <h3 className="text-lg font-bold text-zinc-50 mb-1">No hay proyectos disponibles</h3>
+                <p className="text-xs sm:text-sm text-zinc-400 mb-6">Sé el primero en compartir tu trabajo con la comunidad.</p>
                 <Link
                     to="/crear"
                     className="px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-semibold rounded-xl text-sm shadow transition-colors"

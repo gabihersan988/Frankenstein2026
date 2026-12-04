@@ -44,8 +44,8 @@ const QuestionDetailsPage = () => {
 
                     {/* Listado de respuestas */}
                     <section className="space-y-4">
-                        <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
-                            <h2 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                        <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+                            <h2 className="text-lg font-bold text-zinc-50 flex items-center gap-2">
                                 <span>💬</span>
                                 <span>Respuestas ({responses ? responses.length : 0})</span>
                             </h2>

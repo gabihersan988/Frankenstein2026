@@ -7,7 +7,10 @@ export default {
                 myFontFamily: ['Nunito', 'sans-serif'],
             },
             colors: {
-                frankgreen: '#829821',
+                frankgreen: {
+                    DEFAULT: '#829821',
+                    hover: '#72851d',
+                },
             },
             keyframes: {
                 fadeIn: {

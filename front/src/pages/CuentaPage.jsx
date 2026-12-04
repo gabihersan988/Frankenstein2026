@@ -80,19 +80,19 @@ export const CuentaPage = () => {
             <Profile profile={profile} updateProfile={updateProfile} />
 
             {/* Pestañas de contenido del usuario */}
-            <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-200 mb-6 overflow-x-auto">
+            <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-800 mb-6 overflow-x-auto">
                 <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
                     className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'projects'
                             ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
                     }`}
                 >
                     <span>🎨</span>
                     <span>Proyectos</span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300">
                         {userProjects.length}
                     </span>
                 </button>
@@ -103,12 +103,12 @@ export const CuentaPage = () => {
                     className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'questions'
                             ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
                     }`}
                 >
                     <span>💬</span>
                     <span>Preguntas</span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300">
                         {userQuestions.length}
                     </span>
                 </button>
@@ -119,7 +119,7 @@ export const CuentaPage = () => {
                     className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'connections'
                             ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
                     }`}
                 >
                     <span>👥</span>
@@ -133,7 +133,7 @@ export const CuentaPage = () => {
                         className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                             activeTab === 'messages'
                                 ? 'border-[#829821] text-[#829821]'
-                                : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                                : 'border-transparent text-zinc-400 hover:text-zinc-200'
                         }`}
                     >
                         <span>✉️</span>

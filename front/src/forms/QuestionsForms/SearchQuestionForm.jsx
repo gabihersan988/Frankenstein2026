@@ -25,7 +25,7 @@ const SearchForm = ({ setSearchParams, loading }) => {
     return (
         <form
             onSubmit={handleSubmit}
-            className="bg-white p-5 rounded-2xl border border-zinc-200/80 shadow-sm flex flex-col md:flex-row items-center gap-4 mb-8"
+            className="bg-zinc-900 p-5 rounded-2xl border border-zinc-800 shadow-sm flex flex-col md:flex-row items-center gap-4 mb-8"
         >
             <div className="flex-1 w-full">
                 <input
@@ -34,7 +34,7 @@ const SearchForm = ({ setSearchParams, loading }) => {
                     placeholder="🔍 Buscar por palabra clave en la pregunta..."
                     value={question_title}
                     onChange={(e) => setQuestion_title(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#829821] focus:bg-white transition-all"
+                    className="w-full px-4 py-2.5 bg-zinc-800/70 border border-zinc-700 rounded-xl text-sm text-zinc-50 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#829821] focus:bg-zinc-900 transition-all"
                 />
             </div>
 
@@ -45,7 +45,7 @@ const SearchForm = ({ setSearchParams, loading }) => {
                     placeholder="🏷️ Tecnología (ej: React, Node)"
                     value={technology}
                     onChange={(e) => setTechnology(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-300 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#829821] focus:bg-white transition-all"
+                    className="w-full px-4 py-2.5 bg-zinc-800/70 border border-zinc-700 rounded-xl text-sm text-zinc-50 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#829821] focus:bg-zinc-900 transition-all"
                 />
             </div>
 
@@ -61,7 +61,7 @@ const SearchForm = ({ setSearchParams, loading }) => {
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="px-3 py-2.5 text-zinc-400 hover:text-zinc-600 text-xs font-medium"
+                        className="px-3 py-2.5 text-zinc-400 hover:text-zinc-200 text-xs font-medium"
                         title="Limpiar filtros"
                     >
                         Limpiar
