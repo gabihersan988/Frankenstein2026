@@ -34,8 +34,18 @@ import { NewProfilePage } from './pages/NewProfilePage';
 
 function App() {
     return (
-        <div className="min-h-screen flex flex-col bg-zinc-50 font-myFontFamily text-zinc-900 pb-16 md:pb-0 overflow-x-clip">
-            <Toaster position="bottom-right" />
+        <div className="min-h-screen flex flex-col bg-zinc-950 font-myFontFamily text-zinc-50 pb-16 md:pb-0 overflow-x-clip">
+            <Toaster
+                position="bottom-right"
+                containerClassName="!bottom-20 md:!bottom-4"
+                toastOptions={{
+                    style: {
+                        background: '#18181b',
+                        color: '#fafafa',
+                        border: '1px solid #27272a',
+                    },
+                }}
+            />
             <Header />
 
             <div className="flex-grow flex flex-col">

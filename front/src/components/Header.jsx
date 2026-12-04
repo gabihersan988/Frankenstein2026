@@ -12,88 +12,102 @@ export const Header = () => {
 
     const isActive = (path) => location.pathname === path;
 
+    const navLinkClass = (active) =>
+        `transition-colors py-1.5 px-2 rounded-lg whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821] ${
+            active
+                ? 'text-[#a3bd2b] font-bold bg-[#829821]/10'
+                : 'text-zinc-300 hover:text-zinc-50 hover:bg-zinc-900'
+        }`;
+
     return (
-        <header className="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 lg:px-8 py-3 top-0 flex items-center justify-between shadow-sm sticky z-50">
+        <header className="bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 px-3 sm:px-5 lg:px-8 py-3 top-0 flex items-center justify-between gap-2 lg:gap-4 shadow-sm sticky z-50">
             {/* Logo */}
-            <div className="flex items-center">
-                <Link to="/" className="flex items-center gap-2 group">
+            <div className="flex items-center shrink-0">
+                <Link
+                    to="/"
+                    aria-label="Ir al inicio de Frankenstein"
+                    className="flex items-center gap-2 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821]"
+                >
                     <img
                         src="/frankenstein.png"
-                        className="h-8 sm:h-9 object-contain transition-transform group-hover:scale-105"
+                        className="h-7 lg:h-9 object-contain transition-transform group-hover:scale-105"
                         alt="Frankenstein Logo"
                     />
                 </Link>
             </div>
 
-            {/* Menú Desktop (a partir de md) */}
-            <nav className="hidden md:flex md:items-center md:space-x-8 text-sm font-medium">
+            {/* Navegación Desktop y Tablet (a partir de md) */}
+            <nav
+                aria-label="Navegación principal"
+                className="hidden md:flex md:items-center md:gap-1 lg:gap-2 xl:gap-3 text-xs lg:text-sm font-medium min-w-0"
+            >
+                <Link
+                    to="/"
+                    aria-current={isActive('/') ? 'page' : undefined}
+                    className={navLinkClass(isActive('/'))}
+                >
+                    Explorar
+                </Link>
+
                 <Link
                     to="/projects"
-                    className={`transition-colors py-1 ${
-                        isActive('/projects')
-                            ? 'text-[#829821] font-semibold'
-                            : 'text-zinc-300 hover:text-white'
-                    }`}
+                    aria-current={isActive('/projects') ? 'page' : undefined}
+                    className={navLinkClass(isActive('/projects'))}
                 >
                     Proyectos
                 </Link>
 
                 <Link
-                    to="/questions"
-                    className={`transition-colors py-1 ${
-                        isActive('/questions')
-                            ? 'text-[#829821] font-semibold'
-                            : 'text-zinc-300 hover:text-white'
-                    }`}
-                >
-                    Preguntas
-                </Link>
-
-                <Link
                     to="/community"
-                    className={`transition-colors py-1 ${
-                        isActive('/community')
-                            ? 'text-[#829821] font-semibold'
-                            : 'text-zinc-300 hover:text-white'
-                    }`}
+                    aria-current={isActive('/community') ? 'page' : undefined}
+                    className={navLinkClass(isActive('/community'))}
                 >
                     Comunidad
                 </Link>
 
-                {user && (
-                    <Link
-                        to="/crear"
-                        className={`transition-colors py-1 ${
-                            isActive('/crear')
-                                ? 'text-[#829821] font-semibold'
-                                : 'text-zinc-300 hover:text-white'
-                        }`}
-                    >
-                        + Crear Proyecto
-                    </Link>
-                )}
+                <Link
+                    to="/questions"
+                    aria-current={isActive('/questions') ? 'page' : undefined}
+                    className={navLinkClass(isActive('/questions'))}
+                >
+                    Preguntas
+                </Link>
+            </nav>
+
+            {/* Buscador + CTA Crear + Notificaciones + Cuenta (Desktop y Tablet) */}
+            <div className="hidden md:flex md:items-center md:gap-2 lg:gap-3 shrink-0">
+                <div className="hidden lg:block">
+                    <SearchBar className="w-44 xl:w-64" />
+                </div>
+
+                <Link
+                    to="/crear"
+                    aria-current={isActive('/crear') ? 'page' : undefined}
+                    className={`inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold whitespace-nowrap transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821] ${
+                        isActive('/crear')
+                            ? 'bg-[#72851d] text-white ring-1 ring-[#a3bd2b]/50'
+                            : 'bg-[#829821] hover:bg-[#72851d] text-white'
+                    }`}
+                >
+                    <span>+</span>
+                    <span className="hidden xl:inline">Crear Proyecto</span>
+                    <span className="xl:hidden">Crear</span>
+                </Link>
+
+                <NotificationBell />
 
                 {user && (
                     <Link
                         to={`/profile/${user.register_id}`}
-                        className={`transition-colors py-1 ${
-                            location.pathname.startsWith('/profile')
-                                ? 'text-[#829821] font-semibold'
-                                : 'text-zinc-300 hover:text-white'
-                        }`}
+                        aria-current={
+                            location.pathname.startsWith('/profile') ? 'page' : undefined
+                        }
+                        className={navLinkClass(location.pathname.startsWith('/profile'))}
                     >
-                        Mi Cuenta
+                        <span className="text-xs lg:text-sm">Cuenta</span>
                     </Link>
                 )}
 
-                <div>
-                    <SearchBar />
-                </div>
-            </nav>
-
-            {/* Auth en Desktop */}
-            <div className="hidden md:flex md:items-center md:gap-3">
-                <NotificationBell />
                 <Auth />
             </div>
 
@@ -104,4 +118,3 @@ export const Header = () => {
         </header>
     );
 };
-

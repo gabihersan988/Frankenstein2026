@@ -12,6 +12,8 @@ const HeaderMobile = () => {
     const location = useLocation();
     const menuRef = useRef(null);
 
+    const isActive = (path) => location.pathname === path;
+
     const toggleMenu = () => {
         setIsOpen((prev) => !prev);
     };
@@ -47,72 +49,106 @@ const HeaderMobile = () => {
         };
     }, [isOpen]);
 
+    const mobileLinkClass = (active) =>
+        `flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821] ${
+            active
+                ? 'bg-[#829821]/15 text-[#a3bd2b] font-bold border border-[#829821]/30'
+                : 'text-zinc-200 hover:text-zinc-50 hover:bg-zinc-900'
+        }`;
+
     return (
         <div ref={menuRef} className="flex items-center gap-2">
             <NotificationBell />
             <button
                 type="button"
                 onClick={toggleMenu}
-                className="text-white hover:text-[#829821] p-1.5 rounded-lg focus:outline-none transition-colors"
+                className="text-zinc-100 hover:text-[#a3bd2b] p-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821] transition-colors"
                 aria-label="Menú principal"
                 aria-expanded={isOpen}
             >
                 {isOpen ? (
-                    <AiOutlineClose className="text-2xl text-white" />
+                    <AiOutlineClose className="text-2xl" />
                 ) : (
-                    <AiOutlineMenu className="text-2xl text-white" />
+                    <AiOutlineMenu className="text-2xl" />
                 )}
             </button>
 
             {isOpen && (
-                <div className="bg-zinc-950 text-white absolute top-full left-0 right-0 border-b border-zinc-800 shadow-2xl p-5 z-50 animate-fadeIn max-h-[calc(100dvh-4rem)] overflow-y-auto">
+                <nav
+                    aria-label="Menú móvil"
+                    className="bg-zinc-950 text-zinc-50 absolute top-full left-0 right-0 border-b border-zinc-800 shadow-2xl p-5 z-50 animate-fadeIn max-h-[calc(100dvh-4rem)] overflow-y-auto"
+                >
                     <div className="flex flex-col space-y-4">
                         <div className="w-full">
                             <SearchBar className="w-full" />
                         </div>
 
-                        <div className="flex flex-col space-y-2 pt-2 border-t border-zinc-800 text-sm font-semibold">
+                        <div className="flex flex-col space-y-1.5 pt-2 border-t border-zinc-800 text-sm font-semibold">
                             <Link
-                                to="/projects"
-                                className="text-zinc-200 hover:text-[#829821] py-1.5 transition-colors"
+                                to="/"
+                                aria-current={isActive('/') ? 'page' : undefined}
+                                className={mobileLinkClass(isActive('/'))}
                                 onClick={closeMenu}
                             >
-                                🎨 Explorar Proyectos
+                                <span>🏠</span>
+                                <span>Explorar Feed</span>
                             </Link>
 
                             <Link
-                                to="/questions"
-                                className="text-zinc-200 hover:text-[#829821] py-1.5 transition-colors"
+                                to="/projects"
+                                aria-current={isActive('/projects') ? 'page' : undefined}
+                                className={mobileLinkClass(isActive('/projects'))}
                                 onClick={closeMenu}
                             >
-                                💬 Preguntas y Dudas
+                                <span>🎨</span>
+                                <span>Proyectos</span>
                             </Link>
 
                             <Link
                                 to="/community"
-                                className="text-zinc-200 hover:text-[#829821] py-1.5 transition-colors"
+                                aria-current={isActive('/community') ? 'page' : undefined}
+                                className={mobileLinkClass(isActive('/community'))}
                                 onClick={closeMenu}
                             >
-                                🌐 Explorar Comunidad
+                                <span>🌐</span>
+                                <span>Comunidad</span>
+                            </Link>
+
+                            <Link
+                                to="/questions"
+                                aria-current={isActive('/questions') ? 'page' : undefined}
+                                className={mobileLinkClass(isActive('/questions'))}
+                                onClick={closeMenu}
+                            >
+                                <span>💬</span>
+                                <span>Preguntas</span>
+                            </Link>
+
+                            <Link
+                                to="/crear"
+                                aria-current={isActive('/crear') ? 'page' : undefined}
+                                className={mobileLinkClass(isActive('/crear'))}
+                                onClick={closeMenu}
+                            >
+                                <span>➕</span>
+                                <span>Crear Proyecto</span>
                             </Link>
 
                             {user && (
                                 <Link
-                                    to="/crear"
-                                    className="text-zinc-200 hover:text-[#829821] py-1.5 transition-colors"
-                                    onClick={closeMenu}
-                                >
-                                    ➕ Publicar Proyecto
-                                </Link>
-                            )}
-
-                            {user && (
-                                <Link
                                     to={`/profile/${user.register_id}`}
-                                    className="text-zinc-200 hover:text-[#829821] py-1.5 transition-colors"
+                                    aria-current={
+                                        location.pathname.startsWith('/profile')
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    className={mobileLinkClass(
+                                        location.pathname.startsWith('/profile')
+                                    )}
                                     onClick={closeMenu}
                                 >
-                                    👤 Mi Cuenta
+                                    <span>👤</span>
+                                    <span>Mi Cuenta</span>
                                 </Link>
                             )}
                         </div>
@@ -121,11 +157,10 @@ const HeaderMobile = () => {
                             <Auth />
                         </div>
                     </div>
-                </div>
+                </nav>
             )}
         </div>
     );
 };
 
 export default HeaderMobile;
-

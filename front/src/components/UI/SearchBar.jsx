@@ -131,21 +131,21 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
 
             {/* Dropdown de resultados */}
             {isOpen && input.trim() && (
-                <div className="absolute top-full left-0 sm:left-auto right-0 mt-2 w-full sm:w-80 bg-white rounded-xl shadow-2xl border border-zinc-200 overflow-hidden z-50 max-h-80 overflow-y-auto">
+                <div className="absolute top-full left-0 sm:left-auto right-0 mt-2 w-full sm:w-80 bg-zinc-900 rounded-xl shadow-2xl border border-zinc-800 overflow-hidden z-50 max-h-80 overflow-y-auto">
                     {results.length > 0 ? (
-                        <div className="divide-y divide-zinc-100">
+                        <div className="divide-y divide-zinc-800">
                             {results.map((result, index) => (
                                 <div key={index}>
                                     {result.type === 'project' && (
                                         <Link
                                             to={`/project/${result.project_id}`}
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-50 transition-colors text-left group"
+                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-[#829821]/15 text-[#6c7f1a] rounded-md shrink-0 mt-0.5">
+                                            <span className="text-xs font-semibold px-2 py-0.5 bg-[#829821]/15 text-[#a3bd2b] border border-[#829821]/30 rounded-md shrink-0 mt-0.5">
                                                 🎨 Proyecto
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-800 group-hover:text-zinc-900 truncate">
+                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
                                                 {result.project_title}
                                             </span>
                                         </Link>
@@ -155,12 +155,12 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                                         <Link
                                             to={`/question/${result.question_id}`}
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-50 transition-colors text-left group"
+                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-blue-50 text-blue-700 rounded-md shrink-0 mt-0.5">
+                                            <span className="text-xs font-semibold px-2 py-0.5 bg-blue-500/15 text-blue-300 border border-blue-500/30 rounded-md shrink-0 mt-0.5">
                                                 💬 Pregunta
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-800 group-hover:text-zinc-900 truncate">
+                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
                                                 {result.question_title}
                                             </span>
                                         </Link>
@@ -174,12 +174,12 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                                                     : '/community'
                                             }
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-50 transition-colors text-left group"
+                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md shrink-0 mt-0.5">
+                                            <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-md shrink-0 mt-0.5">
                                                 🏢 Empresa
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-800 group-hover:text-zinc-900 truncate">
+                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
                                                 {result.company_name}
                                             </span>
                                         </Link>
@@ -188,7 +188,7 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                             ))}
                         </div>
                     ) : (
-                        <div className="p-4 text-center text-xs text-zinc-500">
+                        <div className="p-4 text-center text-xs text-zinc-400">
                             No se encontraron resultados para &quot;{input}&quot;
                         </div>
                     )}

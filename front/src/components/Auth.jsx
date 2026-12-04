@@ -17,16 +17,16 @@ export const Auth = () => {
             </button>
         </div>
     ) : (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
             <Link
                 to="/login"
-                className="text-zinc-300 hover:text-white text-sm font-medium px-2 py-1 transition-colors"
+                className="text-zinc-300 hover:text-zinc-50 text-xs lg:text-sm font-medium px-2 py-1 rounded-lg transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821]"
             >
-                Iniciar Sesión
+                Entrar
             </Link>
             <Link
                 to="/register"
-                className="bg-[#829821] hover:bg-[#72851d] text-white px-4 py-1.5 rounded-xl text-sm font-semibold shadow-sm transition-all"
+                className="bg-zinc-800/70 hover:bg-zinc-800 text-zinc-100 border border-zinc-700 px-3 py-1.5 rounded-xl text-xs lg:text-sm font-semibold shadow-sm transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#829821]"
             >
                 Registrarme
             </Link>
