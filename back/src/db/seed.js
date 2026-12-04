@@ -10,29 +10,33 @@ const seed = async () => {
 
         // 1. Insert users
         const [user1] = await connection.query(
-            `INSERT INTO register (email, register_password, active) VALUES (?, ?, 1)
-             ON DUPLICATE KEY UPDATE active=1`,
+            `INSERT INTO register (email, register_password, active) VALUES (?, ?, true)
+             ON CONFLICT (email) DO UPDATE SET active = true
+             RETURNING register_id`,
             ['dev@frankenstein.com', hashedPassword]
         );
-        const user1Id = user1.insertId || 1;
+        const user1Id = user1.insertId || user1[0]?.register_id || 1;
 
         const [user2] = await connection.query(
-            `INSERT INTO register (email, register_password, active) VALUES (?, ?, 1)
-             ON DUPLICATE KEY UPDATE active=1`,
+            `INSERT INTO register (email, register_password, active) VALUES (?, ?, true)
+             ON CONFLICT (email) DO UPDATE SET active = true
+             RETURNING register_id`,
             ['creativo@frankenstein.com', hashedPassword]
         );
-        const user2Id = user2.insertId || 2;
+        const user2Id = user2.insertId || user2[0]?.register_id || 2;
 
         // 2. Insert profiles
         await connection.query(
-            `INSERT IGNORE INTO profile (profile_name, profile_lastname, profile_username, birthdate, profile_role, register_id, validate)
-             VALUES (?, ?, ?, '1995-05-15', 'expert', ?, 1)`,
+            `INSERT INTO profile (profile_name, profile_lastname, profile_username, birthdate, profile_role, register_id, validate)
+             VALUES (?, ?, ?, '1995-05-15', 'expert', ?, true)
+             ON CONFLICT (register_id) DO NOTHING`,
             ['Víctor', 'Frankenstein', 'vfrankenstein', user1Id]
         );
 
         await connection.query(
-            `INSERT IGNORE INTO profile (profile_name, profile_lastname, profile_username, birthdate, profile_role, register_id, validate)
-             VALUES (?, ?, ?, '1998-08-20', 'student', ?, 1)`,
+            `INSERT INTO profile (profile_name, profile_lastname, profile_username, birthdate, profile_role, register_id, validate)
+             VALUES (?, ?, ?, '1998-08-20', 'student', ?, true)
+             ON CONFLICT (register_id) DO NOTHING`,
             ['Elena', 'Creativa', 'elenacreativa', user2Id]
         );
 
@@ -50,7 +54,7 @@ const seed = async () => {
                 'Neo-Brutalist Design System',
                 'Sistema de diseño minimalista con estética moderna, animaciones suaves y soporte de accesibilidad WCAG.',
                 'https://dribbble.com',
-                user2Id
+                user2Id,
             ]
         );
 
@@ -62,18 +66,18 @@ const seed = async () => {
                 '¿Cómo estructurar el estado global en React 18 eficientemente?',
                 'Estoy comparando React Context con Zustand o Redux Toolkit para una aplicación con flujos de autenticación y datos de usuario en tiempo real. ¿Cuál recomiendan para rendimiento?',
                 'React',
-                user2Id
+                user2Id,
             ]
         );
 
-        const [q2] = await connection.query(
+        await connection.query(
             `INSERT INTO questions (question_title, question_description, technology, user_id)
              VALUES (?, ?, ?, ?)`,
             [
                 'Mejor práctica para autenticación segura con JWT y cookies HttpOnly en Express',
                 '¿Es recomendable guardar el token JWT en localStorage o es más seguro usar cookies HttpOnly con SameSite=Strict en un backend Express separado?',
                 'Node.js',
-                user1Id
+                user1Id,
             ]
         );
 
@@ -85,7 +89,7 @@ const seed = async () => {
                 [
                     'Para autenticación y datos simples de sesión, React Context con un Custom Hook es suficiente. Si requieres re-renderizados finos o muchas actualizaciones concurrentes, Zustand es extremadamente ligero y rápido.',
                     user1Id,
-                    q1.insertId
+                    q1.insertId,
                 ]
             );
         }

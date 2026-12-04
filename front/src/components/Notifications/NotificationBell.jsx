@@ -113,7 +113,7 @@ export const NotificationBell = () => {
                 </button>
 
                 {isOpen && (
-                    <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden z-50 animate-fadeIn">
+                    <div className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden z-50 animate-fadeIn">
                         <div className="px-4 py-3 bg-zinc-950 text-white flex items-center justify-between border-b border-zinc-800">
                             <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold">Notificaciones</span>

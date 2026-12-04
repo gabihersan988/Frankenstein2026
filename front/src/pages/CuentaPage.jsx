@@ -6,6 +6,7 @@ import { AuthContext } from '../context/AuthContext';
 import { ProjectPost } from '../components/ProjectPost';
 import { QuestionCard } from '../components/QuestionsComponents/QuestionCard';
 import { ConnectionsList } from '../components/Social/ConnectionsList';
+import { ConversationsView } from '../components/Messages/ConversationsView';
 import useProjects from '../hooks/useProjects';
 import useQuestions from '../hooks/QuestionsHook/useQuestions';
 import Loading from '../components/loading';
@@ -79,11 +80,11 @@ export const CuentaPage = () => {
             <Profile profile={profile} updateProfile={updateProfile} />
 
             {/* Pestañas de contenido del usuario */}
-            <div className="flex items-center gap-3 border-b border-zinc-200 mb-6">
+            <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-200 mb-6 overflow-x-auto">
                 <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'projects'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -99,7 +100,7 @@ export const CuentaPage = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('questions')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'questions'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -115,7 +116,7 @@ export const CuentaPage = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('connections')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'connections'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -124,6 +125,21 @@ export const CuentaPage = () => {
                     <span>👥</span>
                     <span>Conexiones</span>
                 </button>
+
+                {isOwner && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('messages')}
+                        className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
+                            activeTab === 'messages'
+                                ? 'border-[#829821] text-[#829821]'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                        }`}
+                    >
+                        <span>✉️</span>
+                        <span>Chat</span>
+                    </button>
+                )}
             </div>
 
             {/* Contenido de la pestaña activa */}
@@ -216,6 +232,12 @@ export const CuentaPage = () => {
             {activeTab === 'connections' && (
                 <div>
                     <ConnectionsList userId={targetUserId} />
+                </div>
+            )}
+
+            {activeTab === 'messages' && isOwner && (
+                <div>
+                    <ConversationsView />
                 </div>
             )}
         </main>

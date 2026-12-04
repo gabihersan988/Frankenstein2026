@@ -10,16 +10,18 @@ export const CommunityDirectory = () => {
     const { token, user } = useContext(AuthContext);
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedChatUser, setSelectedChatUser] = useState(null);
 
     const loadMembers = async (isInitial = false) => {
         try {
             if (isInitial) setLoading(true);
+            setError('');
             const data = await getCommunityMembersService({ token });
             setMembers(data || []);
-        } catch {
-            // Silently ignore
+        } catch (err) {
+            setError(err.message || 'No se pudo cargar la comunidad');
         } finally {
             if (isInitial) setLoading(false);
         }
@@ -47,6 +49,14 @@ export const CommunityDirectory = () => {
         return (
             <div className="py-12 flex justify-center">
                 <Loading />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="p-6 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl text-center text-sm">
+                {error}
             </div>
         );
     }

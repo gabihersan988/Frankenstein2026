@@ -42,7 +42,7 @@ export const HomePage = () => {
                     <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
                         <Link
                             to="/projects"
-                            className="px-6 py-3 bg-[#829821] hover:bg-[#96af25] text-white font-bold rounded-xl shadow-lg transition-all hover:scale-105 text-sm"
+                            className="px-6 py-3 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl shadow-lg transition-all hover:scale-105 text-sm"
                         >
                             Explorar Proyectos
                         </Link>

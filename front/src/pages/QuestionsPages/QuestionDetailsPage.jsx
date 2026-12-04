@@ -28,6 +28,15 @@ const QuestionDetailsPage = () => {
                         question_technology={question.technology}
                         question_description={question.question_description}
                         created_at={question.created_at}
+                        user_id={question.user_id}
+                        author_name={
+                            question.profile_name && question.profile_lastname
+                                ? `${question.profile_name} ${question.profile_lastname}`
+                                : question.profile_username ||
+                                  question.usernameOfRegister ||
+                                  'Usuario'
+                        }
+                        author_avatar={question.avatar}
                     />
 
                     {/* Formulario para añadir respuesta */}

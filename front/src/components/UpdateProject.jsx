@@ -89,30 +89,30 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
         }
     };
     return (
-        <main className="flex-grow">
-            <div className="flex flex-col items-center justify-center m-auto md:px-6 lg:px-8">
-                <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-center text-black font-semibold m-8">
-                    {project?.project_title ? `Tu proyecto: ${project.project_title}` : 'Editar proyecto'}
-                </div>
+        <main className="flex-grow max-w-2xl mx-auto px-4 sm:px-6 py-10 w-full">
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+                <h1 className="text-2xl sm:text-3xl text-center text-zinc-900 font-bold mb-6 tracking-tight">
+                    {project?.project_title ? `Editar: ${project.project_title}` : 'Editar proyecto'}
+                </h1>
                 <form
                     noValidate
-                    className="w-full max-w-xs md:max-w-sm lg:max-w-md"
+                    className="space-y-4"
                     onSubmit={handleSubmit(handleForm)}
                 >
                     {/* Imagen del proyecto */}
-                    <div>
-                        {project.project_photo ? (
+                    <div className="flex justify-center mb-2">
+                        {project?.project_photo ? (
                             <img
                                 loading="lazy"
                                 src={`${
                                     import.meta.env.VITE_BASE_URL
                                 }/uploads/${project.project_photo}`}
-                                alt={project.project_title}
-                                className="aspect-[0.96] w-[158px]"
+                                alt={project?.project_title || 'Proyecto'}
+                                className="w-44 h-44 object-cover rounded-xl border border-zinc-200 shadow-sm"
                             />
                         ) : (
                             <img
-                                className="h-48 w-full object-cover md:h-full md:w-48"
+                                className="w-32 h-32 object-contain rounded-xl border border-zinc-100 p-2"
                                 src="/apple-touch-icon.png"
                                 alt="Logo de frankenstein"
                             />
@@ -120,40 +120,38 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                     </div>
                     {/* FIN Imagen del proyecto -------------------------------- */}
 
-                    <fieldset className="mb-4">
-                        <label htmlFor="project_title" className="block mb-1">
+                    <fieldset>
+                        <label htmlFor="project_title" className="block text-sm font-semibold text-zinc-800 mb-1">
                             Título del proyecto
                         </label>
                         <input
-                            className="w-full px-3 py-2 bg-white rounded-md border border-solid border-zinc-200 text-neutral-700"
+                            className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
                             type="text"
                             id="project_title"
                             name="project_title"
-                            // defaultValue={project.project_title}
                             {...register('project_title')}
                         />
-                        <p className="h-4 text-sm text-rose-500">
+                        <p className="min-h-[1rem] text-xs text-rose-500 mt-1">
                             {errors.project_title?.message}
                         </p>
                     </fieldset>
 
-                    <fieldset className="mb-4">
+                    <fieldset>
                         <label
                             htmlFor="project_description"
-                            className="block mb-1"
+                            className="block text-sm font-semibold text-zinc-800 mb-1"
                         >
                             Descripción
                         </label>
                         <textarea
-                            className="w-full px-3 bg-white rounded-md border border-solid border-zinc-200 text-neutral-700"
+                            className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
                             type="text"
                             rows="4"
                             id="project_description"
                             name="project_description"
-                            // defaultValue={project.project_description}
                             {...register('project_description')}
                         />
-                        <p className="h-4 text-sm text-rose-500">
+                        <p className="min-h-[1rem] text-xs text-rose-500 mt-1">
                             {errors.project_description?.message}
                         </p>
                     </fieldset>
@@ -261,26 +259,31 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                             onClose={() => setIsAdjusterOpen(false)}
                         />
                     </fieldset>
-                    <div className=" flex space-x-4 mt-4 place-content-around">
+                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
                         <button
-                            className="w-[50%] px-4 py-2 text-sm font-medium text-white bg-frankgreen border border-transparent rounded-md shadow-sm hover:bg-frankgreen focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-frankgreen disabled:opacity-50 mb-4"
-                            // disabled={!isValid || sending}
+                            disabled={sending}
+                            className="w-full sm:w-1/2 px-4 py-2.5 text-sm font-semibold text-white bg-[#829821] hover:bg-[#72851d] rounded-xl shadow-sm focus:outline-none disabled:opacity-50 transition-colors"
                         >
                             {sending ? 'Enviando...' : 'Modificar proyecto'}
                         </button>
 
                         <button
                             type="button"
-                            className="w-[50%] px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md shadow-sm hover:bg-red-700 focus:outline-none disabled:opacity-50 mb-4 text-center m-auto transition-colors"
+                            disabled={sending}
+                            className="w-full sm:w-1/2 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm focus:outline-none disabled:opacity-50 transition-colors"
                             onClick={() => {
-                                deleteProject(project.project_id);
+                                if (
+                                    project?.project_id &&
+                                    window.confirm('¿Estás seguro de que quieres eliminar este proyecto?')
+                                ) {
+                                    deleteProject(project.project_id);
+                                }
                             }}
                         >
                             {sending ? 'Procesando...' : 'Eliminar proyecto'}
                         </button>
-
-                        {error ? <p>{error}</p> : null}
                     </div>
+                    {error ? <p className="text-xs text-rose-600 text-center mt-2">{error}</p> : null}
                 </form>
             </div>
         </main>

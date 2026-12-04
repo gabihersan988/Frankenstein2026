@@ -47,11 +47,11 @@ export const ProfilePublic = () => {
         <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
             <Profile profile={profile} />
 
-            <div className="flex items-center gap-3 border-b border-zinc-200 mb-6">
+            <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-200 mb-6 overflow-x-auto">
                 <button
                     type="button"
                     onClick={() => setActiveTab('projects')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'projects'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -67,7 +67,7 @@ export const ProfilePublic = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('questions')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'questions'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'
@@ -83,7 +83,7 @@ export const ProfilePublic = () => {
                 <button
                     type="button"
                     onClick={() => setActiveTab('connections')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
+                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
                         activeTab === 'connections'
                             ? 'border-[#829821] text-[#829821]'
                             : 'border-transparent text-zinc-500 hover:text-zinc-800'

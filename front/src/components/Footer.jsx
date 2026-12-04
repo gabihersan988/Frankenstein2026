@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
     FaHome,
     FaUserAlt,
@@ -12,6 +12,8 @@ import { AuthContext } from '../context/AuthContext';
 
 export const Footer = () => {
     const { user } = useContext(AuthContext);
+    const location = useLocation();
+    const isActive = (path) => location.pathname === path;
 
     return (
         <>
@@ -19,37 +21,47 @@ export const Footer = () => {
             <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800/80 px-4 py-2 flex items-center justify-around shadow-2xl">
                 <Link
                     to="/"
-                    className="flex flex-col items-center text-zinc-400 hover:text-[#829821] transition-colors py-1 px-2"
+                    className={`flex flex-col items-center transition-colors py-1 px-2 ${
+                        isActive('/') ? 'text-[#829821]' : 'text-zinc-400 hover:text-[#829821]'
+                    }`}
                 >
                     <FaHome size={18} />
                     <span className="text-[10px] mt-1 font-medium">Inicio</span>
                 </Link>
                 <Link
                     to="/projects"
-                    className="flex flex-col items-center text-zinc-400 hover:text-[#829821] transition-colors py-1 px-2"
+                    className={`flex flex-col items-center transition-colors py-1 px-2 ${
+                        isActive('/projects') ? 'text-[#829821]' : 'text-zinc-400 hover:text-[#829821]'
+                    }`}
                 >
                     <FaProjectDiagram size={18} />
                     <span className="text-[10px] mt-1 font-medium">Proyectos</span>
                 </Link>
                 <Link
-                    to={user ? "/crear" : "/login"}
+                    to={user ? '/crear' : '/login'}
                     className="flex flex-col items-center text-zinc-400 hover:text-[#829821] transition-colors py-1 px-2 -mt-4"
                 >
-                    <div className="w-10 h-10 rounded-full bg-[#829821] text-white flex items-center justify-center shadow-lg hover:bg-[#96af25] transition-all">
+                    <div className="w-10 h-10 rounded-full bg-[#829821] text-white flex items-center justify-center shadow-lg hover:bg-[#72851d] transition-all">
                         <FaPlus size={16} />
                     </div>
                     <span className="text-[10px] mt-1 font-medium text-white">Crear</span>
                 </Link>
                 <Link
                     to="/questions"
-                    className="flex flex-col items-center text-zinc-400 hover:text-[#829821] transition-colors py-1 px-2"
+                    className={`flex flex-col items-center transition-colors py-1 px-2 ${
+                        isActive('/questions') ? 'text-[#829821]' : 'text-zinc-400 hover:text-[#829821]'
+                    }`}
                 >
                     <FaQuestion size={18} />
                     <span className="text-[10px] mt-1 font-medium">Preguntas</span>
                 </Link>
                 <Link
                     to={user ? `/profile/${user.register_id}` : '/login'}
-                    className="flex flex-col items-center text-zinc-400 hover:text-[#829821] transition-colors py-1 px-2"
+                    className={`flex flex-col items-center transition-colors py-1 px-2 ${
+                        location.pathname.startsWith('/profile') || isActive('/login')
+                            ? 'text-[#829821]'
+                            : 'text-zinc-400 hover:text-[#829821]'
+                    }`}
                 >
                     <FaUserAlt size={18} />
                     <span className="text-[10px] mt-1 font-medium">
@@ -86,6 +98,9 @@ export const Footer = () => {
                         </Link>
                         <Link to="/questions" className="hover:text-white transition-colors">
                             Preguntas
+                        </Link>
+                        <Link to="/community" className="hover:text-white transition-colors">
+                            Comunidad
                         </Link>
                         {user ? (
                             <Link to="/crear" className="text-[#829821] hover:underline font-semibold">

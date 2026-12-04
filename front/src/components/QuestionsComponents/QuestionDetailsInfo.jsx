@@ -7,6 +7,9 @@ const QuestionDetailsInfo = ({
     question_technology,
     question_description,
     created_at,
+    user_id,
+    author_name,
+    author_avatar,
 }) => {
     return (
         <article className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
@@ -33,12 +36,38 @@ const QuestionDetailsInfo = ({
             </div>
 
             {/* Título de la consulta */}
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight mb-4">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight mb-3">
                 {question_title}
             </h1>
 
+            {/* Autor de la consulta */}
+            {author_name && (
+                <div className="flex items-center gap-2.5 mb-5">
+                    <Link
+                        to={user_id ? `/profilepublic/${user_id}` : '/community'}
+                        className="inline-flex items-center gap-2 group"
+                    >
+                        {author_avatar ? (
+                            <img
+                                loading="lazy"
+                                src={`${import.meta.env.VITE_BASE_URL}/uploads/${author_avatar}`}
+                                alt={author_name}
+                                className="w-7 h-7 rounded-full object-cover border border-zinc-200"
+                            />
+                        ) : (
+                            <div className="w-7 h-7 rounded-full bg-[#829821]/15 text-[#6c7f1a] font-bold flex items-center justify-center text-xs border border-[#829821]/20">
+                                {author_name[0]?.toUpperCase() || '👤'}
+                            </div>
+                        )}
+                        <span className="text-xs sm:text-sm font-semibold text-zinc-700 group-hover:text-[#829821] transition-colors">
+                            Preguntado por {author_name}
+                        </span>
+                    </Link>
+                </div>
+            )}
+
             {/* Descripción detallada */}
-            <div className="text-zinc-700 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-zinc-50/70 rounded-xl p-5 border border-zinc-100 font-sans">
+            <div className="text-zinc-700 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-zinc-50/70 rounded-xl p-5 border border-zinc-100">
                 {question_description}
             </div>
         </article>
@@ -47,10 +76,12 @@ const QuestionDetailsInfo = ({
 
 QuestionDetailsInfo.propTypes = {
     question_title: PropType.string.isRequired,
-    question_technology: PropType.string.isRequired,
+    question_technology: PropType.string,
     question_description: PropType.string.isRequired,
     created_at: PropType.string.isRequired,
+    user_id: PropType.number,
+    author_name: PropType.string,
+    author_avatar: PropType.string,
 };
 
 export default QuestionDetailsInfo;
-

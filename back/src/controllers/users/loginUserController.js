@@ -43,7 +43,7 @@ async function loginUserController(req, res, next) {
             });
         }
         console.log(dataUserRegister.active);
-        if (dataUserRegister.active === 0) {
+        if (!dataUserRegister.active) {
             return res.status(400).send({
                 message: 'Tienes que activar tu cuenta',
             });

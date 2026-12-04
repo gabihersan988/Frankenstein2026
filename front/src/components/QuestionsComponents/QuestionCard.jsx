@@ -2,6 +2,14 @@ import PropType from 'prop-types';
 import { Link } from 'react-router-dom';
 
 export const QuestionCard = ({ question }) => {
+    const authorName =
+        question.profile_name && question.profile_lastname
+            ? `${question.profile_name} ${question.profile_lastname}`
+            : question.profile_username ||
+              question.usernameOfRegister ||
+              question.email?.split('@')[0] ||
+              'Usuario';
+
     return (
         <article className="group flex flex-col bg-white p-6 rounded-2xl border border-zinc-200/80 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full">
             <Link to={`/question/${question.question_id}`} className="flex flex-col h-full">
@@ -26,9 +34,25 @@ export const QuestionCard = ({ question }) => {
                 </p>
 
                 {/* Pie de tarjeta */}
-                <div className="mt-4 pt-4 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
-                    <span className="font-medium text-zinc-400">Comunidad Frankenstein</span>
-                    <span className="text-[#829821] font-bold group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                <div className="mt-4 pt-4 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs text-zinc-500">
+                    <div className="flex items-center gap-2 min-w-0">
+                        {question.avatar ? (
+                            <img
+                                loading="lazy"
+                                src={`${import.meta.env.VITE_BASE_URL}/uploads/${question.avatar}`}
+                                alt={authorName}
+                                className="w-6 h-6 rounded-full object-cover border border-zinc-200 shrink-0"
+                            />
+                        ) : (
+                            <div className="w-6 h-6 rounded-full bg-zinc-100 text-zinc-700 font-bold flex items-center justify-center text-[11px] shrink-0">
+                                {authorName[0]?.toUpperCase() || '👤'}
+                            </div>
+                        )}
+                        <span className="font-semibold text-zinc-700 truncate">
+                            {authorName}
+                        </span>
+                    </div>
+                    <span className="text-[#829821] font-bold group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1 shrink-0">
                         Ver respuestas <span>→</span>
                     </span>
                 </div>

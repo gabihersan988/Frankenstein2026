@@ -7,16 +7,12 @@ export const getNotificationsModel = async (userId) => {
     const [unreadMessages] = await connection.query(
         `SELECT 
             m.sender_id,
-            COUNT(*) AS unread_messages,
+            COUNT(*)::int AS unread_messages,
             MAX(m.created_at) AS created_at,
-            SUBSTRING_INDEX(
-                GROUP_CONCAT(m.message_text ORDER BY m.created_at DESC SEPARATOR '|||'),
-                '|||',
-                1
-            ) AS message_text,
+            (ARRAY_AGG(m.message_text ORDER BY m.created_at DESC))[1] AS message_text,
             r.register_id,
             r.email,
-            LEFT(r.email, LOCATE('@', r.email) - 1) AS usernameOfRegister,
+            SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
             p.profile_name,
             p.profile_lastname,
             p.profile_username,
@@ -38,7 +34,7 @@ export const getNotificationsModel = async (userId) => {
             uf.read_at,
             r.register_id,
             r.email,
-            LEFT(r.email, LOCATE('@', r.email) - 1) AS usernameOfRegister,
+            SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
             p.profile_name,
             p.profile_lastname,
             p.profile_username,

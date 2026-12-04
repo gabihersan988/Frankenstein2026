@@ -53,7 +53,7 @@ const SearchForm = ({ setSearchParams, loading }) => {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 md:flex-none px-5 py-2.5 bg-[#829821] hover:bg-[#96af25] text-white font-semibold rounded-xl text-sm shadow transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    className="flex-1 md:flex-none px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-semibold rounded-xl text-sm shadow transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
                 >
                     {loading ? 'Buscando...' : 'Buscar'}
                 </button>

@@ -1,21 +1,22 @@
 services:
   db:
-    image: mysql:8.0
+    image: postgres:17-alpine
     container_name: frankenstein-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-frankenstein123}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-frankenstein}
+      POSTGRES_USER: ${PGUSER:-postgres}
+      POSTGRES_PASSWORD: ${PGPASSWORD:-frankenstein123}
+      POSTGRES_DB: ${PGDATABASE:-frankenstein}
     ports:
-      - "${MYSQL_PORT:-3306}:3306"
+      - "${PGPORT:-5432}:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -P 3306 --protocol=TCP -u root -p$$MYSQL_ROOT_PASSWORD"]
+      test: [ "CMD-SHELL", "pg_isready -U ${PGUSER:-postgres} -d ${PGDATABASE:-frankenstein}" ]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 15s
     networks:
       - frankenstein_net
 
@@ -32,10 +33,11 @@ services:
       - "${BACK_PORT:-3000}:3000"
     environment:
       PORT: 3000
-      MYSQL_HOST: db
-      MYSQL_USER: ${MYSQL_USER:-root}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-frankenstein123}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-frankenstein}
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${PGUSER:-postgres}
+      PGPASSWORD: ${PGPASSWORD:-frankenstein123}
+      PGDATABASE: ${PGDATABASE:-frankenstein}
       SECRET: ${SECRET:-frankenstein_super_secret_jwt_key_2024}
       SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_USER: ${SMTP_USER:-}
@@ -66,7 +68,7 @@ services:
       - frankenstein_net
 
 volumes:
-  mysql_data:
+  postgres_data:
   back_uploads:
 
 networks:

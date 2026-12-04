@@ -60,28 +60,28 @@ export const NewProject2 = ({ addProject }) => {
         }
     };
     return (
-        <main>
-            <div className="flex flex-col items-center justify-center m-5 md:px-6 lg:px-8">
-                <div className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-center text-black font-semibold mb-4">
-                    Añade tu proyecto
-                </div>
+        <main className="flex-grow max-w-2xl mx-auto px-4 sm:px-6 py-10 w-full">
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+                <h1 className="text-2xl sm:text-3xl text-center text-zinc-900 font-extrabold mb-6 tracking-tight">
+                    Publicar Proyecto
+                </h1>
                 <form
                     noValidate
-                    className="w-full max-w-md bg-white p-6 rounded-xl shadow-md border border-neutral-200"
+                    className="space-y-4"
                     onSubmit={handleSubmit(handleForm)}
                 >
                     <section className="space-y-4">
                         {/* Selector de Imagen con Previsualización y Herramienta de Ajuste */}
                         <div className="flex flex-col space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="block text-sm font-medium text-neutral-800">
+                                <label className="block text-sm font-semibold text-zinc-800">
                                     Portada del proyecto (Opcional)
                                 </label>
                                 {image && (
                                     <button
                                         type="button"
                                         onClick={() => setIsAdjusterOpen(true)}
-                                        className="text-xs font-semibold text-[#829821] hover:text-[#a1bc28] flex items-center gap-1"
+                                        className="text-xs font-semibold text-[#829821] hover:text-[#72851d] flex items-center gap-1"
                                     >
                                         <span>✂️</span> Reajustar encuadre
                                     </button>
@@ -194,12 +194,12 @@ export const NewProject2 = ({ addProject }) => {
                         <fieldset>
                             <label
                                 htmlFor="project_title"
-                                className="block text-sm font-medium text-neutral-800 mb-1"
+                                className="block text-sm font-semibold text-zinc-800 mb-1"
                             >
                                 Título del proyecto *
                             </label>
                             <input
-                                className="w-full px-3 py-2 bg-white rounded-md border border-neutral-300 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#829821]"
+                                className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
                                 type="text"
                                 id="project_title"
                                 placeholder="Ej: Frankenstein Red Social"
@@ -216,12 +216,12 @@ export const NewProject2 = ({ addProject }) => {
                         <fieldset>
                             <label
                                 htmlFor="project_description"
-                                className="block text-sm font-medium text-neutral-800 mb-1"
+                                className="block text-sm font-semibold text-zinc-800 mb-1"
                             >
                                 Descripción *
                             </label>
                             <textarea
-                                className="w-full px-3 py-2 bg-white rounded-md border border-neutral-300 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#829821]"
+                                className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
                                 id="project_description"
                                 rows="3"
                                 placeholder="Explica qué tecnologías usaste y cuál es el objetivo..."
@@ -238,12 +238,12 @@ export const NewProject2 = ({ addProject }) => {
                         <fieldset>
                             <label
                                 htmlFor="project_url"
-                                className="block text-sm font-medium text-neutral-800 mb-1"
+                                className="block text-sm font-semibold text-zinc-800 mb-1"
                             >
                                 Enlace / URL del proyecto *
                             </label>
                             <input
-                                className="w-full px-3 py-2 bg-white rounded-md border border-neutral-300 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#829821]"
+                                className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
                                 type="url"
                                 id="project_url"
                                 placeholder="https://github.com/tu-usuario/proyecto"
@@ -257,18 +257,18 @@ export const NewProject2 = ({ addProject }) => {
                         </fieldset>
 
                         {/* Botón de acción */}
-                        {profile?.is_company_validated === 0 &&
+                        {!profile?.is_company_validated &&
                         profile?.profile_role === 'company' ? (
-                            <p className="text-sm text-rose-500 bg-rose-50 p-3 rounded-md">
+                            <p className="text-sm text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-xl">
                                 Tu empresa aún no está validada. No puedes publicar proyectos hasta su validación.
                             </p>
                         ) : (
                             <button
                                 type="submit"
                                 disabled={sending}
-                                className="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#829821] hover:bg-[#96af25] rounded-md shadow transition-colors disabled:opacity-50 cursor-pointer"
+                                className="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#829821] hover:bg-[#72851d] rounded-xl shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                             >
-                                {sending ? 'Publicando proyecto...' : 'Añadir proyecto'}
+                                {sending ? 'Publicando proyecto...' : 'Publicar proyecto'}
                             </button>
                         )}
                     </section>

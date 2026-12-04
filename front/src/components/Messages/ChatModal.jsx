@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { AuthContext } from '../../context/AuthContext';
 import { sendMessageService, getConversationService } from '../../services/messageService';
@@ -54,6 +55,25 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                onClose();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isOpen, onClose]);
 
     if (!isOpen || !targetUser) return null;
 
@@ -113,11 +133,20 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
             ? `${targetUser.profile_name} ${targetUser.profile_lastname}`
             : targetUser.usernameOfRegister || targetUser.email?.split('@')[0] || 'Usuario';
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-lg flex flex-col h-[560px] overflow-hidden">
+    return createPortal(
+        <div
+            onClick={onClose}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Chat con ${recipientName}`}
+        >
+            <div
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-lg flex flex-col h-[85dvh] sm:h-[560px] max-h-[85dvh] sm:max-h-[85vh] overflow-hidden"
+            >
                 {/* Cabecera del chat */}
-                <div className="p-4 bg-zinc-950 text-white flex items-center justify-between border-b border-zinc-800">
+                <div className="p-3.5 sm:p-4 bg-zinc-950 text-white flex items-center justify-between border-b border-zinc-800 shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                         {targetUser.avatar ? (
                             <img
@@ -143,7 +172,7 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
+                        className="text-zinc-300 hover:text-white w-9 h-9 flex items-center justify-center rounded-lg bg-zinc-900 sm:bg-transparent hover:bg-zinc-800 transition-colors shrink-0 text-base"
                         aria-label="Cerrar chat"
                     >
                         ✕
@@ -273,7 +302,7 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                 {/* Formulario de envío */}
                 <form
                     onSubmit={handleSend}
-                    className="p-3 bg-white border-t border-zinc-200 flex items-center gap-2"
+                    className="p-3 bg-white border-t border-zinc-200 flex items-center gap-2 shrink-0"
                 >
                     <button
                         type="button"
@@ -294,9 +323,8 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
                         placeholder={`Escribe un mensaje a ${recipientName}...`}
-                        className="flex-grow px-4 py-2.5 bg-zinc-100 focus:bg-white border border-transparent focus:border-[#829821] rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none transition-all"
+                        className="flex-grow min-w-0 px-4 py-2.5 bg-zinc-100 focus:bg-white border border-transparent focus:border-[#829821] rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none transition-all"
                         disabled={sending}
-                        autoFocus
                     />
                     <button
                         type="submit"
@@ -308,7 +336,8 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                     </button>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

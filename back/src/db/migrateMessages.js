@@ -5,14 +5,12 @@ const migrateMessages = async () => {
         const connection = await getConnection();
         await connection.query(`
             CREATE TABLE IF NOT EXISTS messages (
-                message_id INT AUTO_INCREMENT PRIMARY KEY,
-                sender_id INT NOT NULL,
-                receiver_id INT NOT NULL,
+                message_id SERIAL PRIMARY KEY,
+                sender_id INT NOT NULL REFERENCES register(register_id) ON DELETE CASCADE,
+                receiver_id INT NOT NULL REFERENCES register(register_id) ON DELETE CASCADE,
                 message_text TEXT NOT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                read_at DATETIME NULL,
-                CONSTRAINT fk_msg_sender FOREIGN KEY (sender_id) REFERENCES register(register_id) ON DELETE CASCADE,
-                CONSTRAINT fk_msg_receiver FOREIGN KEY (receiver_id) REFERENCES register(register_id) ON DELETE CASCADE
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                read_at TIMESTAMP NULL
             )
         `);
         console.log('✓ Tabla messages creada correctamente');

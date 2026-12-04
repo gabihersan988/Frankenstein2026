@@ -80,14 +80,14 @@ export const ProjectPage = () => {
                         {/* Cabecera del Proyecto: Título + Botón de Visitar */}
                         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-zinc-100">
                             <div className="space-y-2">
-                                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-900 tracking-tight">
+                                <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
                                     {project.project_title}
                                 </h1>
-                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-neutral-600">
+                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
                                     <span>Por</span>
                                     <Link
                                         to={`/profilepublic/${project.register_id}`}
-                                        className="font-semibold text-neutral-900 hover:text-[#829821] underline decoration-[#829821]/40 hover:decoration-[#829821]"
+                                        className="font-semibold text-zinc-900 hover:text-[#829821] underline decoration-[#829821]/40 hover:decoration-[#829821]"
                                     >
                                         {project.usernameOfRegister || project.email?.split('@')[0] || 'Usuario'}
                                     </Link>
@@ -118,7 +118,7 @@ export const ProjectPage = () => {
                                         }
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#a1bc28] text-white font-bold rounded-xl shadow transition-all text-sm shrink-0"
+                                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl shadow transition-all text-sm shrink-0"
                                     >
                                         <span>🔗</span> Visitar Proyecto
                                         <span className="text-xs opacity-75">↗</span>
@@ -132,7 +132,7 @@ export const ProjectPage = () => {
                             <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
                                 Descripción
                             </h2>
-                            <div className="text-neutral-700 leading-relaxed whitespace-pre-line text-base bg-zinc-50/70 p-5 rounded-xl border border-zinc-200/60">
+                            <div className="text-zinc-700 leading-relaxed whitespace-pre-line text-sm sm:text-base bg-zinc-50/70 p-5 rounded-xl border border-zinc-200/60">
                                 {project.project_description || 'Sin descripción detallada.'}
                             </div>
                         </div>

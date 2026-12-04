@@ -73,7 +73,7 @@ export const getUserConversationsModel = async (userId) => {
         `SELECT 
             other_user.register_id,
             other_user.email,
-            LEFT(other_user.email, LOCATE('@', other_user.email) - 1) as usernameOfRegister,
+            SPLIT_PART(other_user.email, '@', 1) AS "usernameOfRegister",
             p.profile_name,
             p.profile_lastname,
             p.profile_username,
@@ -82,7 +82,7 @@ export const getUserConversationsModel = async (userId) => {
             last_msg.message_text,
             last_msg.created_at as last_message_date,
             last_msg.sender_id as last_sender_id,
-            COALESCE(unread.unread_count, 0) as unread_count
+            COALESCE(unread.unread_count, 0)::int as unread_count
          FROM (
             SELECT DISTINCT
                 CASE WHEN sender_id = ? THEN receiver_id ELSE sender_id END as other_id
@@ -100,7 +100,7 @@ export const getUserConversationsModel = async (userId) => {
              LIMIT 1
          )
          LEFT JOIN (
-             SELECT sender_id, COUNT(*) as unread_count
+             SELECT sender_id, COUNT(*)::int as unread_count
              FROM messages
              WHERE receiver_id = ? AND read_at IS NULL
              GROUP BY sender_id

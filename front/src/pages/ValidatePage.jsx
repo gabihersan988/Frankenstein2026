@@ -42,8 +42,8 @@ export const ValidatePage = () => {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 sm:px-6 lg:px-8 py-10">
-            <div className="flex flex-col items-center bg-white p-8 rounded-xl shadow-md max-w-lg w-full text-center">
-                <h1 className="text-2xl sm:text-3xl md:text-4xl text-black font-semibold mb-4">
+            <div className="flex flex-col items-center bg-white p-8 rounded-2xl border border-zinc-200 shadow-sm max-w-lg w-full text-center">
+                <h1 className="text-2xl sm:text-3xl text-zinc-900 font-extrabold mb-4">
                     {isValidating ? 'Validando cuenta...' : isSuccess ? '¡Cuenta Activada!' : 'Error de Activación'}
                 </h1>
                 <img
@@ -66,7 +66,7 @@ export const ValidatePage = () => {
                             Ya puedes iniciar sesión con tu correo y contraseña para disfrutar de la comunidad.
                         </p>
                         <Link
-                            className="bg-[#829821] hover:bg-[#a1bc28] text-white font-bold py-2.5 px-6 rounded-md transition-colors"
+                            className="bg-[#829821] hover:bg-[#72851d] text-white font-bold py-2.5 px-6 rounded-xl transition-colors"
                             to="/login"
                         >
                             Iniciar sesión
@@ -81,7 +81,7 @@ export const ValidatePage = () => {
                             Es posible que tu cuenta ya haya sido activada anteriormente o que el enlace haya expirado.
                         </p>
                         <Link
-                            className="bg-[#829821] hover:bg-[#a1bc28] text-white font-bold py-2.5 px-6 rounded-md transition-colors"
+                            className="bg-[#829821] hover:bg-[#72851d] text-white font-bold py-2.5 px-6 rounded-xl transition-colors"
                             to="/login"
                         >
                             Ir a Iniciar Sesión

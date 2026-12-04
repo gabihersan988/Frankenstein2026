@@ -20,9 +20,9 @@
     "express-fileupload": "^1.5.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
-    "mysql2": "^3.9.7",
     "nanoid": "^5.0.7",
     "nodemailer": "^6.9.13",
+    "pg": "^8.23.1",
     "sharp": "^0.33.3",
     "zod": "^3.22.5"
   },

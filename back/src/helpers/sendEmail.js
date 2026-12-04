@@ -6,9 +6,11 @@ const { SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_USER } = process.env;
 let transporter = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS && SMTP_PASS.trim() !== '') {
     try {
+        const port = Number(SMTP_PORT) || 587;
         transporter = createTransport({
             host: SMTP_HOST,
-            port: Number(SMTP_PORT) || 587,
+            port,
+            secure: port === 465,
             auth: {
                 user: SMTP_USER,
                 pass: SMTP_PASS,

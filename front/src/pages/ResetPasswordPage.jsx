@@ -1,21 +1,11 @@
-import { useContext } from "react";
-// import { useParams } from "react-router-dom"
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
+import ResetPasswordForm from '../forms/ResetPasswordForm';
 
-import { AuthContext } from "../context/AuthContext";
+export const ResetPasswordPage = () => {
+    const { authRP } = useContext(AuthContext);
 
-import ResetPasswordForm from "../forms/ResetPasswordForm";
-
-export const ResetPasswordPage = ()=>{
-    const {authRP}= useContext(AuthContext);
-
-    return(
-        <main>
-           
-             <ResetPasswordForm
-                authRP={authRP}
-             />
-    </main>
-    );
+    return <ResetPasswordForm authRP={authRP} />;
 };
 
 export default ResetPasswordPage;

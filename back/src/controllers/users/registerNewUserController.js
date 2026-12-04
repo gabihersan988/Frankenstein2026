@@ -124,21 +124,13 @@ async function registerNewUserController(req, res, next) {
             registrationCode
         );
 
-        // 4. Enviamos el email de activación (o simulamos en consola si no hay SMTP configurado)
+        // 4. Enviamos el email de activación
         await sendEmail(email, subject, content);
-
-        const userInfo = { id: insertInfo.insertId, email };
-
-        // 5. Generamos token opcional
-        const token = jwt.sign(userInfo, SECRET, { expiresIn: '1day' });
-        res.setHeader('Authorization', token);
 
         res.status(201).send({
             status: 'ok',
-            message: 'Usuario registrado correctamente. Revisa tu correo para activar la cuenta.',
-            data: {
-                registrationCode,
-            },
+            message:
+                'Usuario registrado correctamente. Revisa tu correo para activar la cuenta.',
         });
     } catch (error) {
         next(error);

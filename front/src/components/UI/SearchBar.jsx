@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { FaSearch, FaTimes } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 const { VITE_BASE_URL } = import.meta.env;
 
-export const SearchBar = () => {
+export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
     const [input, setInput] = useState('');
     const [results, setResults] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
@@ -103,7 +104,7 @@ export const SearchBar = () => {
     };
 
     return (
-        <div ref={containerRef} className="relative w-48 sm:w-60 lg:w-72">
+        <div ref={containerRef} className={`relative ${className}`}>
             {/* Input contenedor */}
             <div className="flex items-center gap-2 bg-zinc-900/90 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-3 py-1.5 focus-within:border-[#829821] focus-within:ring-1 focus-within:ring-[#829821] transition-all">
                 <FaSearch className="text-[#829821] text-xs shrink-0" />
@@ -130,7 +131,7 @@ export const SearchBar = () => {
 
             {/* Dropdown de resultados */}
             {isOpen && input.trim() && (
-                <div className="absolute top-full right-0 mt-2 w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-zinc-200 overflow-hidden z-50 max-h-80 overflow-y-auto">
+                <div className="absolute top-full left-0 sm:left-auto right-0 mt-2 w-full sm:w-80 bg-white rounded-xl shadow-2xl border border-zinc-200 overflow-hidden z-50 max-h-80 overflow-y-auto">
                     {results.length > 0 ? (
                         <div className="divide-y divide-zinc-100">
                             {results.map((result, index) => (
@@ -166,14 +167,22 @@ export const SearchBar = () => {
                                     )}
 
                                     {result.type === 'company' && (
-                                        <div className="flex items-start gap-2.5 p-3 hover:bg-zinc-50 transition-colors text-left">
+                                        <Link
+                                            to={
+                                                result.register_id
+                                                    ? `/profilepublic/${result.register_id}`
+                                                    : '/community'
+                                            }
+                                            onClick={handleClear}
+                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-50 transition-colors text-left group"
+                                        >
                                             <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md shrink-0 mt-0.5">
                                                 🏢 Empresa
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-800 truncate">
+                                            <span className="text-xs font-medium text-zinc-800 group-hover:text-zinc-900 truncate">
                                                 {result.company_name}
                                             </span>
-                                        </div>
+                                        </Link>
                                     )}
                                 </div>
                             ))}
@@ -187,5 +196,9 @@ export const SearchBar = () => {
             )}
         </div>
     );
+};
+
+SearchBar.propTypes = {
+    className: PropTypes.string,
 };
 

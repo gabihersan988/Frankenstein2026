@@ -1,5 +1,5 @@
 import './App.css';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { Header } from './components/Header';
@@ -34,7 +34,7 @@ import { NewProfilePage } from './pages/NewProfilePage';
 
 function App() {
     return (
-        <div className="min-h-screen flex flex-col bg-zinc-50 font-myFontFamily text-zinc-900 pb-16 md:pb-0">
+        <div className="min-h-screen flex flex-col bg-zinc-50 font-myFontFamily text-zinc-900 pb-16 md:pb-0 overflow-x-clip">
             <Toaster position="bottom-right" />
             <Header />
 
@@ -72,7 +72,7 @@ function App() {
 
                     <Route
                         path="/responses/:id"
-                        element={<ResponsesOfQuestion />}
+                        element={<Navigate to="/questions" replace />}
                     />
 
                     {/* <Route path="/newprofile" element={<NewProfile />} /> */}

@@ -36,7 +36,7 @@ export const toggleProjectLikeModel = async (projectId, registerId) => {
 
     // Contar likes totales del proyecto
     const [countResult] = await connection.query(
-        'SELECT COUNT(*) as count FROM project_likes WHERE project_id = ?',
+        'SELECT COUNT(*)::int as count FROM project_likes WHERE project_id = ?',
         [projectId]
     );
 
@@ -50,7 +50,7 @@ export const getProjectLikesModel = async (projectId, currentUserId = null) => {
     const connection = await getConnection();
 
     const [countResult] = await connection.query(
-        'SELECT COUNT(*) as count FROM project_likes WHERE project_id = ?',
+        'SELECT COUNT(*)::int as count FROM project_likes WHERE project_id = ?',
         [projectId]
     );
 

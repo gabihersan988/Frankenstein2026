@@ -11,6 +11,7 @@ import Loading from '../loading';
 
 export const ConnectionsList = ({ userId }) => {
     const { user } = useContext(AuthContext);
+    const isOwner = Boolean(user && Number(user.register_id) === Number(userId));
     const [subTab, setSubTab] = useState('friends'); // 'friends' | 'followers' | 'following' | 'messages' | 'discover'
     const [connections, setConnections] = useState({
         friends: [],
@@ -117,17 +118,19 @@ export const ConnectionsList = ({ userId }) => {
                     </span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={() => setSubTab('messages')}
-                    className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5 ${
-                        subTab === 'messages'
-                            ? 'bg-white text-[#829821] shadow-sm'
-                            : 'text-zinc-600 hover:text-zinc-900'
-                    }`}
-                >
-                    <span>💬 Mensajes Directos</span>
-                </button>
+                {isOwner && (
+                    <button
+                        type="button"
+                        onClick={() => setSubTab('messages')}
+                        className={`px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-1.5 ${
+                            subTab === 'messages'
+                                ? 'bg-white text-[#829821] shadow-sm'
+                                : 'text-zinc-600 hover:text-zinc-900'
+                        }`}
+                    >
+                        <span>💬 Mensajes Directos</span>
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -143,7 +146,7 @@ export const ConnectionsList = ({ userId }) => {
             </div>
 
             {/* Vista de Mensajes Directos */}
-            {subTab === 'messages' && (
+            {subTab === 'messages' && isOwner && (
                 <div>
                     <ConversationsView />
                 </div>

@@ -61,19 +61,19 @@ export const getFollowStatusModel = async (targetUserId, currentUserId = null) =
 
     // Contar seguidores de targetUserId
     const [followersResult] = await connection.query(
-        'SELECT COUNT(*) as count FROM user_follows WHERE following_id = ?',
+        'SELECT COUNT(*)::int as count FROM user_follows WHERE following_id = ?',
         [targetUserId]
     );
 
     // Contar a cuántos sigue targetUserId
     const [followingResult] = await connection.query(
-        'SELECT COUNT(*) as count FROM user_follows WHERE follower_id = ?',
+        'SELECT COUNT(*)::int as count FROM user_follows WHERE follower_id = ?',
         [targetUserId]
     );
 
     // Contar conexiones mutuas (amigos) de targetUserId
     const [friendsResult] = await connection.query(
-        `SELECT COUNT(*) as count 
+        `SELECT COUNT(*)::int as count 
          FROM user_follows uf1 
          JOIN user_follows uf2 ON uf1.follower_id = uf2.following_id AND uf1.following_id = uf2.follower_id 
          WHERE uf1.follower_id = ?`,
@@ -113,7 +113,7 @@ export const getUserConnectionsModel = async (targetUserId) => {
     // Seguidores
     const [followers] = await connection.query(
         `SELECT uf.created_at as connected_at, r.register_id, r.email, 
-                LEFT(r.email, LOCATE('@', r.email) - 1) as usernameOfRegister,
+                SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
                 p.profile_name, p.profile_lastname, p.profile_username, p.avatar, p.profile_role
          FROM user_follows uf
          JOIN register r ON uf.follower_id = r.register_id
@@ -126,7 +126,7 @@ export const getUserConnectionsModel = async (targetUserId) => {
     // Siguiendo
     const [following] = await connection.query(
         `SELECT uf.created_at as connected_at, r.register_id, r.email, 
-                LEFT(r.email, LOCATE('@', r.email) - 1) as usernameOfRegister,
+                SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
                 p.profile_name, p.profile_lastname, p.profile_username, p.avatar, p.profile_role
          FROM user_follows uf
          JOIN register r ON uf.following_id = r.register_id
@@ -139,7 +139,7 @@ export const getUserConnectionsModel = async (targetUserId) => {
     // Amigos mutuos
     const [friends] = await connection.query(
         `SELECT uf1.created_at as connected_at, r.register_id, r.email, 
-                LEFT(r.email, LOCATE('@', r.email) - 1) as usernameOfRegister,
+                SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
                 p.profile_name, p.profile_lastname, p.profile_username, p.avatar, p.profile_role
          FROM user_follows uf1
          JOIN user_follows uf2 ON uf1.follower_id = uf2.following_id AND uf1.following_id = uf2.follower_id

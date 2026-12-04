@@ -29,7 +29,7 @@ export const ProjectsPage = () => {
                 </div>
                 <Link
                     to="/crear"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#96af25] text-white font-bold rounded-xl shadow-sm hover:shadow transition-all text-sm shrink-0 self-start sm:self-auto"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl shadow-sm hover:shadow transition-all text-sm shrink-0 self-start sm:self-auto"
                 >
                     <span>➕</span>
                     <span>Publicar Proyecto</span>

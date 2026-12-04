@@ -6,9 +6,9 @@ export const validateExpertUser = async (req, res) => {
     try {
         const { companyId, profileId } = req.body;
 
-        let query = 'SELECT * FROM frankenstein.profile as prof ';
+        let query = 'SELECT * FROM profile as prof ';
         query +=
-            'inner join frankenstein.companies as comp on (prof.register_id = comp.register_id) ';
+            'inner join companies as comp on (prof.register_id = comp.register_id) ';
         query += 'where prof.profile_id = ? and comp.company_id = ? ;';
         console.log('query: ' + query);
 
@@ -23,7 +23,7 @@ export const validateExpertUser = async (req, res) => {
         if (existingProfile.length > 0) {
             const [updateProfile] = await connection.query(
                 //'SELECT * FROM profile WHERE profile_id = ? AND company_id = ?',
-                'update frankenstein.profile set validate = 1 where profile_id = ?;',
+                'update profile set validate = true where profile_id = ?;',
                 [profileId]
             );
             console.log('se actualiza profile: ' + updateProfile.length);
@@ -61,11 +61,11 @@ export const isValidateExpertUser = async (req, res) => {
 
         // Consulta si un perfil esta asociado a una empresa y es validado como experto
         const connection = await getConnection();
-        let query = 'SELECT * FROM frankenstein.profile as prof ';
+        let query = 'SELECT * FROM profile as prof ';
         query +=
-            'inner join frankenstein.companies as comp on (prof.register_id = comp.register_id) ';
+            'inner join companies as comp on (prof.register_id = comp.register_id) ';
         query +=
-            'where prof.profile_id = ? and comp.company_id = ? and prof.validate = 1;';
+            'where prof.profile_id = ? and comp.company_id = ? and prof.validate = true;';
         console.log('query: ' + query);
         const [existingProfile] = await connection.query(
             //            'SELECT * FROM profile WHERE profile_id = ? AND company_id = ?',
@@ -107,9 +107,9 @@ export const rejectExpertUser = async (req, res) => {
     try {
         const { companyId, profileId } = req.body;
 
-        let query = 'SELECT * FROM frankenstein.profile as prof ';
+        let query = 'SELECT * FROM profile as prof ';
         query +=
-            'inner join frankenstein.companies as comp on (prof.register_id = comp.register_id) ';
+            'inner join companies as comp on (prof.register_id = comp.register_id) ';
         query += 'where prof.profile_id = ? and comp.company_id = ? ;';
         console.log('query: ' + query);
 
@@ -124,7 +124,7 @@ export const rejectExpertUser = async (req, res) => {
         if (existingProfile.length > 0) {
             const [updateProfile] = await connection.query(
                 //'SELECT * FROM profile WHERE profile_id = ? AND company_id = ?',
-                'update frankenstein.profile set validate = 0 where profile_id = ?;',
+                'update profile set validate = false where profile_id = ?;',
                 [profileId]
             );
             console.log('se actualiza profile: ' + updateProfile.length);

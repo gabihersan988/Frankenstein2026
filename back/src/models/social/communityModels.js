@@ -7,20 +7,20 @@ export const getCommunityMembersModel = async (currentUserId = null) => {
         `SELECT 
             r.register_id,
             r.email,
-            LEFT(r.email, LOCATE('@', r.email) - 1) as usernameOfRegister,
+            SPLIT_PART(r.email, '@', 1) AS "usernameOfRegister",
             p.profile_name,
             p.profile_lastname,
             p.profile_username,
             p.avatar,
             p.profile_role,
-            COUNT(DISTINCT prj.project_id) as projects_count,
-            COUNT(DISTINCT uf.follow_id) as followers_count
+            COUNT(DISTINCT prj.project_id)::int as projects_count,
+            COUNT(DISTINCT uf.follow_id)::int as followers_count
          FROM register r
          LEFT JOIN profile p ON r.register_id = p.register_id
          LEFT JOIN projects prj ON r.register_id = prj.register_id
          LEFT JOIN user_follows uf ON r.register_id = uf.following_id
          WHERE r.register_id != ?
-         GROUP BY r.register_id
+         GROUP BY r.register_id, r.email, p.profile_name, p.profile_lastname, p.profile_username, p.avatar, p.profile_role
          ORDER BY followers_count DESC, projects_count DESC
          LIMIT 50`,
         [currentUserId || 0]

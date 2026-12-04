@@ -16,24 +16,20 @@ export const RegisterPage = () => {
 
     const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [registeredCode, setRegisteredCode] = useState(null);
 
     const { errors, isValid } = formState;
 
     const onSubmit = async (data) => {
         setError('');
         try {
-            const result = await registerUserService({
+            await registerUserService({
                 email: data.email,
                 register_password: data.register_password,
             });
-            if (result?.registrationCode) {
-                setRegisteredCode(result.registrationCode);
-                toast.success('¡Usuario creado! Activa tu cuenta para continuar.', { duration: 6000 });
-            } else {
-                navigate('/login');
-                toast.success('Activa tu cuenta en tu email.', { duration: 6000 });
-            }
+            navigate('/login');
+            toast.success('¡Cuenta registrada! Revisa tu correo electrónico para activarla.', {
+                duration: 6000,
+            });
         } catch (error) {
             setError(error.message);
             toast.error(error.message);
@@ -58,37 +54,11 @@ export const RegisterPage = () => {
                     </p>
                 </div>
 
-                {registeredCode ? (
-                    <div className="text-center">
-                        <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                            ✓
-                        </div>
-                        <h2 className="text-lg font-bold text-zinc-900 mb-2">
-                            ¡Cuenta registrada con éxito!
-                        </h2>
-                        <p className="text-zinc-600 text-xs sm:text-sm mb-6">
-                            Para empezar a utilizar tu cuenta, necesitas activarla. En modo de desarrollo puedes hacer clic en el botón de abajo:
-                        </p>
-                        <Link
-                            to={`/validate/${registeredCode}`}
-                            className="block w-full bg-[#829821] hover:bg-[#72851d] text-white py-3 px-4 rounded-xl font-medium text-center text-sm transition-colors mb-3 shadow-sm"
-                        >
-                            Activar mi cuenta ahora
-                        </Link>
-                        <Link
-                            to="/login"
-                            className="text-xs text-zinc-500 hover:text-zinc-700 underline"
-                        >
-                            Ir a la pantalla de login
-                        </Link>
-                    </div>
-                ) : (
-                    <>
-                        <form
-                            noValidate
-                            onSubmit={handleSubmit(onSubmit)}
-                            className="space-y-4"
-                        >
+                <form
+                    noValidate
+                    onSubmit={handleSubmit(onSubmit)}
+                    className="space-y-4"
+                >
                             <div>
                                 <label htmlFor="email" className="block text-sm font-semibold text-zinc-800 mb-1">
                                     Correo electrónico
@@ -158,17 +128,15 @@ export const RegisterPage = () => {
                             )}
                         </form>
 
-                        <div className="text-center pt-5 mt-5 border-t border-zinc-100 text-xs sm:text-sm text-zinc-600">
-                            ¿Ya tienes una cuenta?{' '}
-                            <Link
-                                to="/login"
-                                className="font-semibold text-[#829821] hover:underline"
-                            >
-                                Inicia sesión
-                            </Link>
-                        </div>
-                    </>
-                )}
+                    <div className="text-center pt-5 mt-5 border-t border-zinc-100 text-xs sm:text-sm text-zinc-600">
+                        ¿Ya tienes una cuenta?{' '}
+                        <Link
+                            to="/login"
+                            className="font-semibold text-[#829821] hover:underline"
+                        >
+                            Inicia sesión
+                        </Link>
+                    </div>
             </div>
         </main>
     );

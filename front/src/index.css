@@ -2,97 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-.slick-list, .slick-slide, .slick-slide >div  {
-  display: flex !important;
-  flex-direction: column;
-  flex-grow: 1;
+@layer base {
+    html,
+    body {
+        @apply font-myFontFamily bg-zinc-50 text-zinc-900 antialiased;
+    }
+
+    h1 {
+        @apply text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight leading-tight;
+    }
+
+    h2 {
+        @apply text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight leading-snug;
+    }
+
+    h3 {
+        @apply text-base sm:text-lg font-bold text-zinc-900 leading-snug;
+    }
+
+    h4 {
+        @apply text-sm font-bold text-zinc-900 leading-snug;
+    }
+
+    p {
+        @apply text-zinc-600 leading-relaxed;
+    }
 }
 
-.slick-track{
-  flex-grow: 1;
-  display: flex;
-  flex-direction: row;
-
+.slick-list,
+.slick-slide,
+.slick-slide > div {
+    display: flex !important;
+    flex-direction: column;
+    flex-grow: 1;
 }
 
- .slick-slide{
-  height: auto !important;
- }
-
-
-/* :root {
-    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-    font-weight: 400;
-
-    color-scheme: light dark;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #242424;
-
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-} */
-
-/* a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+.slick-track {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: row;
 }
-a:hover {
-  color: #535bf2;
-} */
 
-/* body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-} */
-/* 
-body {
-    background-color: white;
+.slick-slide {
+    height: auto !important;
 }
-/* 
-input[type='text'] {
-    background-color: black;
-} */
-
-/* h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-} */
-
-/* button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-} */
-
-/* @media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
-} */
