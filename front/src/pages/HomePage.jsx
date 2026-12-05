@@ -1,12 +1,13 @@
 import { ErrorMessage } from '../components/ErrorMessage';
+import Loading from '../components/loading';
 import useProjects from '../hooks/useProjects';
 import useQuestions from '../hooks/QuestionsHook/useQuestions.js';
 import { ProjectPost } from '../components/ProjectPost.jsx';
 import { QuestionCard } from '../components/QuestionsComponents/QuestionCard.jsx';
 import { Link } from 'react-router-dom';
 import { useContext } from 'react';
+import { FiArrowRight, FiZap, FiFolder } from 'react-icons/fi';
 import { AuthContext } from '../context/AuthContext';
-
 
 export const HomePage = () => {
     const { projects, loading, error } = useProjects();
@@ -15,8 +16,8 @@ export const HomePage = () => {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-[50vh]">
-                <p className="text-zinc-500 font-medium animate-pulse">Cargando comunidad Frankenstein...</p>
+            <div className="flex-grow flex items-center justify-center min-h-[50vh]">
+                <Loading label="Cargando comunidad Frankenstein..." />
             </div>
         );
     }
@@ -25,68 +26,76 @@ export const HomePage = () => {
     return (
         <main className="flex-grow flex flex-col">
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-zinc-800">
+            <section className="relative overflow-hidden bg-surface py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-b border-border-subtle transition-colors">
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(var(--brand-mark)_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"
+                />
                 <div className="max-w-4xl mx-auto text-center relative z-10 space-y-6">
-                    <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#829821]/20 border border-[#829821]/40 text-[#a5c229] text-xs font-bold tracking-wider uppercase">
-                        ⚡ La red social para creativos & desarrolladores
+                    <span className="fk-badge-brand tracking-wider uppercase">
+                        <FiZap size={13} aria-hidden="true" />
+                        <span>Crear · Conectar · Colaborar</span>
                     </span>
 
-                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-tight">
-                        Conecta, Construye y Comparte tus <span className="text-[#829821]">Proyectos</span>
+                    <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-ink-primary leading-tight">
+                        Construye proyectos reales y conecta con{' '}
+                        <span className="text-brand-text">talento técnico</span>
                     </h1>
 
-                    <p className="text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto leading-relaxed">
-                        Muestra tus aplicaciones, recibe retroalimentación de la comunidad y resuelve dudas técnicas junto a otros apasionados por el código y el diseño.
+                    <p className="text-sm sm:text-lg text-ink-secondary max-w-2xl mx-auto leading-relaxed">
+                        Presenta tus proyectos, descubre iniciativas de otros desarrolladores y diseñadores, y resuelve dudas técnicas junto a la comunidad.
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2">
                         <Link
                             to="/projects"
-                            className="px-6 py-3 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl shadow-lg transition-all hover:scale-105 text-sm"
+                            className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             Explorar Proyectos
                         </Link>
                         {user ? (
                             <Link
                                 to="/crear"
-                                className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl border border-zinc-700 transition-all text-sm"
+                                className="fk-btn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 + Publicar Proyecto
                             </Link>
                         ) : (
                             <Link
                                 to="/register"
-                                className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl border border-zinc-700 transition-all text-sm"
+                                className="fk-btn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
-                                Únete Gratis
+                                Unirme Gratis
                             </Link>
                         )}
                         <Link
-                            to="/questions"
-                            className="px-6 py-3 text-zinc-400 hover:text-white font-medium text-sm transition-colors"
+                            to="/community"
+                            className="fk-btn-ghost focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Preguntas de la comunidad →
+                            <span>Explorar Comunidad</span>
+                            <FiArrowRight size={16} aria-hidden="true" className="shrink-0" />
                         </Link>
                     </div>
                 </div>
             </section>
 
-            {/* Proyectos Destacados */}
+            {/* Proyectos Recientes */}
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
-                <div className="flex items-center justify-between pb-6 mb-8 border-b border-zinc-200">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b border-border-subtle">
                     <div>
-                        <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl font-extrabold text-ink-primary tracking-tight">
                             Proyectos Recientes
                         </h2>
-                        <p className="text-sm text-zinc-500 mt-1">
+                        <p className="text-sm text-ink-secondary mt-1">
                             Las últimas creaciones publicadas por nuestros miembros.
                         </p>
                     </div>
                     <Link
                         to="/projects"
-                        className="text-sm font-bold text-[#829821] hover:underline whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-text hover:underline whitespace-nowrap self-start sm:self-auto rounded-lg px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        Ver todos ({projects?.length || 0}) →
+                        <span>Ver todos ({projects?.length || 0})</span>
+                        <FiArrowRight size={15} aria-hidden="true" className="shrink-0" />
                     </Link>
                 </div>
 
@@ -97,37 +106,46 @@ export const HomePage = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-12 bg-white rounded-2xl border border-zinc-200 p-8 max-w-md mx-auto">
-                        <span className="text-4xl mb-2 block">💡</span>
-                        <p className="text-zinc-700 font-bold mb-1">Aún no hay proyectos</p>
-                        <p className="text-xs text-zinc-500 mb-4">Sé el primero en publicar tu trabajo.</p>
+                    <div className="fk-card text-center py-12 p-8 max-w-md mx-auto">
+                        <FiFolder
+                            size={32}
+                            aria-hidden="true"
+                            className="mx-auto mb-3 text-brand-text"
+                        />
+                        <h3 className="text-lg font-bold text-ink-primary mb-1">
+                            Aún no hay proyectos
+                        </h3>
+                        <p className="text-xs sm:text-sm text-ink-secondary mb-6">
+                            Sé el primero en compartir tu trabajo con la comunidad.
+                        </p>
                         <Link
                             to="/crear"
-                            className="inline-block px-4 py-2 bg-[#829821] text-white rounded-lg text-xs font-semibold"
+                            className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Crear proyecto
+                            + Publicar proyecto
                         </Link>
                     </div>
                 )}
             </section>
 
             {/* Preguntas de la Comunidad */}
-            <section className="bg-zinc-100/70 border-t border-zinc-200 py-12">
+            <section className="bg-elevated border-t border-border-subtle py-12 transition-colors">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between pb-6 mb-8 border-b border-zinc-200">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b border-border-subtle">
                         <div>
-                            <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
-                                Preguntas & Discusiones
+                            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink-primary tracking-tight">
+                                Preguntas y Discusiones
                             </h2>
-                            <p className="text-sm text-zinc-500 mt-1">
-                                Dudas resueltas y debates abiertos por la comunidad.
+                            <p className="text-sm text-ink-secondary mt-1">
+                                Dudas técnicas y debates abiertos por la comunidad.
                             </p>
                         </div>
                         <Link
                             to="/questions"
-                            className="text-sm font-bold text-[#829821] hover:underline whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-text hover:underline whitespace-nowrap self-start sm:self-auto rounded-lg px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Ver foro de dudas →
+                            <span>Ver foro de dudas</span>
+                            <FiArrowRight size={15} aria-hidden="true" className="shrink-0" />
                         </Link>
                     </div>
 
@@ -138,7 +156,9 @@ export const HomePage = () => {
                             ))}
                         </div>
                     ) : (
-                        <p className="text-center text-zinc-500 py-8">No hay preguntas registradas todavía.</p>
+                        <div className="fk-card p-8 text-center text-sm text-ink-secondary">
+                            No hay preguntas registradas todavía.
+                        </div>
                     )}
                 </div>
             </section>

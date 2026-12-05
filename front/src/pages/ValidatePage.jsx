@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { validateRegisterService } from '../services/userService';
 import { toast } from 'react-hot-toast';
-// import { FaRegCheckCircle } from 'react-icons/fa';
+import { FiAlertCircle, FiCheckCircle, FiLoader } from 'react-icons/fi';
 
 export const ValidatePage = () => {
     const { registrationCode } = useParams();
@@ -32,6 +32,9 @@ export const ValidatePage = () => {
         };
 
         if (registrationCode) {
+            setIsValidating(true);
+            setIsSuccess(false);
+            setError(null);
             validateAccount();
         }
 
@@ -41,64 +44,94 @@ export const ValidatePage = () => {
     }, [registrationCode]);
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 sm:px-6 lg:px-8 py-10">
-            <div className="flex flex-col items-center bg-white p-8 rounded-2xl border border-zinc-200 shadow-sm max-w-lg w-full text-center">
-                <h1 className="text-2xl sm:text-3xl text-zinc-900 font-extrabold mb-4">
-                    {isValidating ? 'Validando cuenta...' : isSuccess ? '¡Cuenta Activada!' : 'Error de Activación'}
+        <main className="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-10 w-full">
+            <div className="fk-card flex flex-col items-center p-6 sm:p-8 max-w-lg w-full text-center">
+                <h1 className="text-2xl sm:text-3xl text-ink-primary font-extrabold mb-4">
+                    {isValidating
+                        ? 'Validando cuenta...'
+                        : isSuccess
+                        ? '¡Cuenta Activada!'
+                        : 'Error de Activación'}
                 </h1>
                 <img
                     loading="lazy"
                     src="/franki-icono.png"
-                    className="self-center mt-4 mb-6 w-20 sm:w-24 lg:w-28"
+                    className="self-center mt-2 mb-6 w-20 sm:w-24 lg:w-28"
                     alt="Logo Franki"
                 />
 
                 {isValidating && (
-                    <p className="text-zinc-600 mb-6">Estamos verificando tu código de activación...</p>
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex flex-col items-center gap-3 mb-6"
+                    >
+                        <FiLoader
+                            size={24}
+                            className="animate-spin text-brand-text"
+                            aria-hidden="true"
+                        />
+                        <p className="text-ink-secondary text-sm">
+                            Estamos verificando tu código de activación...
+                        </p>
+                    </div>
                 )}
 
                 {isSuccess && (
-                    <>
-                        <p className="text-green-700 font-medium mb-4">
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex flex-col items-center w-full"
+                    >
+                        <div className="w-12 h-12 rounded-2xl bg-status-success/10 border border-status-success/30 text-status-success flex items-center justify-center mb-3">
+                            <FiCheckCircle size={24} aria-hidden="true" />
+                        </div>
+                        <p className="text-status-success font-semibold mb-3">
                             ¡Tu usuario ha sido validado correctamente!
                         </p>
-                        <p className="text-zinc-600 text-sm mb-6">
+                        <p className="text-ink-secondary text-sm mb-6">
                             Ya puedes iniciar sesión con tu correo y contraseña para disfrutar de la comunidad.
                         </p>
                         <Link
-                            className="bg-[#829821] hover:bg-[#72851d] text-white font-bold py-2.5 px-6 rounded-xl transition-colors"
+                            className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             to="/login"
                         >
                             Iniciar sesión
                         </Link>
-                    </>
+                    </div>
                 )}
 
                 {error && !isValidating && (
-                    <>
-                        <p className="text-red-500 font-medium mb-4">{error}</p>
-                        <p className="text-zinc-500 text-sm mb-6">
+                    <div
+                        role="alert"
+                        className="flex flex-col items-center w-full"
+                    >
+                        <div className="w-12 h-12 rounded-2xl bg-status-danger/10 border border-status-danger/30 text-status-danger flex items-center justify-center mb-3">
+                            <FiAlertCircle size={24} aria-hidden="true" />
+                        </div>
+                        <p className="text-status-danger font-semibold mb-3">{error}</p>
+                        <p className="text-ink-secondary text-sm mb-6">
                             Es posible que tu cuenta ya haya sido activada anteriormente o que el enlace haya expirado.
                         </p>
                         <Link
-                            className="bg-[#829821] hover:bg-[#72851d] text-white font-bold py-2.5 px-6 rounded-xl transition-colors"
+                            className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             to="/login"
                         >
                             Ir a Iniciar Sesión
                         </Link>
-                    </>
+                    </div>
                 )}
 
-                <div className="mt-8 pt-4 border-t border-zinc-100 text-xs text-zinc-400">
+                <div className="mt-8 pt-4 border-t border-border-subtle text-xs text-ink-muted w-full">
                     ¿Necesitas ayuda?{' '}
                     <a
-                        href="mailto:frankensteinhack2024@gmail.com"
-                        className="text-frankgreen hover:underline"
+                        href="mailto:soporte@frankenstein.example"
+                        className="inline-flex items-center min-h-[44px] px-1 text-brand-text font-medium hover:underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        frankensteinhack2024@gmail.com
+                        soporte@frankenstein.example
                     </a>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };

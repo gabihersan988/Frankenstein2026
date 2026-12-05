@@ -1,9 +1,18 @@
-import { useState, useEffect, useRef, useContext } from 'react';
+import { useState, useEffect, useRef, useContext, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { AuthContext } from '../../context/AuthContext';
 import { sendMessageService, getConversationService } from '../../services/messageService';
 import { toast } from 'react-hot-toast';
+import {
+    FiAlertCircle,
+    FiImage,
+    FiMessageSquare,
+    FiSend,
+    FiSmile,
+    FiUser,
+    FiX,
+} from 'react-icons/fi';
 import {
     CHAT_EMOJIS,
     CHAT_STICKERS,
@@ -12,73 +21,150 @@ import {
 
 export const ChatModal = ({ isOpen, onClose, targetUser }) => {
     const { user, token } = useContext(AuthContext);
+    const isAuthenticated = Boolean(user && token);
+    const targetUserId = targetUser?.register_id;
+
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState('');
     const [sending, setSending] = useState(false);
     const [showPicker, setShowPicker] = useState(false);
     const [pickerTab, setPickerTab] = useState('emojis'); // 'emojis' | 'stickers'
+    const [avatarError, setAvatarError] = useState(false);
+
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
+    const dialogRef = useRef(null);
+    const previousFocusedRef = useRef(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     };
 
-    const loadMessages = async (silent = false) => {
-        if (!targetUser?.register_id || !token) return;
-        try {
-            if (!silent) setLoading(true);
-            const data = await getConversationService({
-                userId: targetUser.register_id,
-                token,
-            });
-            setMessages(data || []);
-        } catch {
-            // Silently fail on polling
-        } finally {
-            if (!silent) setLoading(false);
-        }
-    };
+    useEffect(() => {
+        setAvatarError(false);
+    }, [targetUser?.avatar, targetUserId]);
+
+    const loadMessages = useCallback(
+        async (silent = false, isCancelled = () => false) => {
+            if (!targetUserId || !token || !user) return;
+            try {
+                if (!silent) {
+                    setLoading(true);
+                    setLoadError('');
+                }
+                const data = await getConversationService({
+                    userId: targetUserId,
+                    token,
+                });
+                if (!isCancelled()) {
+                    setMessages(data || []);
+                }
+            } catch (err) {
+                if (silent) {
+                    console.warn('Error en polling de mensajes:', err);
+                } else if (!isCancelled()) {
+                    setLoadError(err?.message || 'No se pudieron cargar los mensajes');
+                }
+            } finally {
+                if (!silent && !isCancelled()) {
+                    setLoading(false);
+                }
+            }
+        },
+        [targetUserId, token, user]
+    );
 
     useEffect(() => {
-        if (isOpen && targetUser?.register_id) {
-            loadMessages();
-            // Polling cada 4 segundos mientras el chat esté abierto
-            const interval = setInterval(() => {
-                loadMessages(true);
-            }, 4000);
-            return () => clearInterval(interval);
+        if (!isOpen || !targetUserId || !isAuthenticated) {
+            return undefined;
         }
-    }, [isOpen, targetUser?.register_id, token]);
+
+        let cancelled = false;
+        setMessages([]);
+        setLoadError('');
+        setShowPicker(false);
+
+        loadMessages(false, () => cancelled);
+
+        // Polling cada 4 segundos mientras el chat esté abierto
+        const interval = setInterval(() => {
+            loadMessages(true, () => cancelled);
+        }, 4000);
+
+        return () => {
+            cancelled = true;
+            clearInterval(interval);
+        };
+    }, [isOpen, targetUserId, isAuthenticated, loadMessages]);
 
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen || !targetUserId || !isAuthenticated) return undefined;
 
+        previousFocusedRef.current = document.activeElement;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
 
+        const focusTimer = setTimeout(() => {
+            if (inputRef.current && !inputRef.current.disabled) {
+                inputRef.current.focus();
+            } else {
+                dialogRef.current?.focus();
+            }
+        }, 0);
+
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
+                event.preventDefault();
                 onClose();
+                return;
+            }
+
+            if (event.key === 'Tab' && dialogRef.current) {
+                const focusable = Array.from(
+                    dialogRef.current.querySelectorAll(
+                        'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+                    )
+                );
+                if (focusable.length === 0) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                const active = document.activeElement;
+
+                if (event.shiftKey) {
+                    if (active === first || !dialogRef.current.contains(active)) {
+                        event.preventDefault();
+                        last.focus();
+                    }
+                } else if (active === last || !dialogRef.current.contains(active)) {
+                    event.preventDefault();
+                    first.focus();
+                }
             }
         };
 
         document.addEventListener('keydown', handleKeyDown);
         return () => {
+            clearTimeout(focusTimer);
             document.body.style.overflow = previousOverflow;
             document.removeEventListener('keydown', handleKeyDown);
+            const prev = previousFocusedRef.current;
+            if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+                prev.focus();
+            }
         };
-    }, [isOpen, onClose]);
+    }, [isOpen, targetUserId, isAuthenticated, onClose]);
 
-    if (!isOpen || !targetUser) return null;
+    if (!isOpen || !targetUser || !isAuthenticated) return null;
 
     const sendText = async (text, { clearInput = false } = {}) => {
-        if (!text.trim() || sending) return;
+        if (!isAuthenticated || !targetUserId || !text.trim() || sending) return;
         const cleanText = text.trim();
         if (clearInput) setNewMessage('');
 
@@ -87,7 +173,7 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
         const tempMsg = {
             message_id: tempId,
             sender_id: user.register_id,
-            receiver_id: targetUser.register_id,
+            receiver_id: targetUserId,
             message_text: cleanText,
             created_at: new Date().toISOString(),
         };
@@ -96,7 +182,7 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
         try {
             setSending(true);
             const savedMsg = await sendMessageService({
-                receiverId: targetUser.register_id,
+                receiverId: targetUserId,
                 messageText: cleanText,
                 token,
             });
@@ -142,28 +228,33 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
             aria-label={`Chat con ${recipientName}`}
         >
             <div
+                ref={dialogRef}
+                tabIndex={-1}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-lg flex flex-col h-[85dvh] sm:h-[560px] max-h-[85dvh] sm:max-h-[85vh] overflow-hidden"
+                className="fk-card border-border-strong shadow-2xl w-full max-w-lg flex flex-col h-[85dvh] sm:h-[560px] max-h-[85dvh] sm:max-h-[85vh] overflow-hidden focus:outline-none"
             >
                 {/* Cabecera del chat */}
-                <div className="p-3.5 sm:p-4 bg-zinc-950 text-white flex items-center justify-between border-b border-zinc-800 shrink-0">
+                <div className="p-3.5 sm:p-4 bg-elevated flex items-center justify-between gap-3 border-b border-border-subtle shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
-                        {targetUser.avatar ? (
+                        {targetUser.avatar && !avatarError ? (
                             <img
                                 src={`${import.meta.env.VITE_BASE_URL}/uploads/${targetUser.avatar}`}
                                 alt={recipientName}
-                                className="w-10 h-10 rounded-full object-cover border-2 border-[#829821]"
+                                onError={() => setAvatarError(true)}
+                                className="w-10 h-10 rounded-full object-cover border-2 border-brand-solid bg-surface shrink-0"
                             />
                         ) : (
-                            <div className="w-10 h-10 rounded-full bg-zinc-800 text-white font-bold flex items-center justify-center text-sm border border-zinc-700">
-                                {recipientName[0]?.toUpperCase() || '👤'}
+                            <div className="w-10 h-10 rounded-full bg-surface text-ink-secondary font-bold flex items-center justify-center text-sm border border-border-subtle shrink-0">
+                                {recipientName[0]?.toUpperCase() || (
+                                    <FiUser size={18} aria-hidden="true" />
+                                )}
                             </div>
                         )}
                         <div className="min-w-0">
-                            <h3 className="font-bold text-sm text-white truncate">
+                            <h3 className="font-bold text-sm text-ink-primary truncate">
                                 {recipientName}
                             </h3>
-                            <p className="text-xs text-zinc-400 truncate">
+                            <p className="text-xs text-ink-secondary truncate">
                                 @{targetUser.profile_username || targetUser.usernameOfRegister || 'usuario'}
                             </p>
                         </div>
@@ -172,26 +263,50 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-zinc-300 hover:text-white w-9 h-9 flex items-center justify-center rounded-lg bg-zinc-900 sm:bg-transparent hover:bg-zinc-800 transition-colors shrink-0 text-base"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-surface hover:bg-canvas border border-border-subtle text-ink-secondary hover:text-ink-primary transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         aria-label="Cerrar chat"
                     >
-                        ✕
+                        <FiX size={18} aria-hidden="true" />
                     </button>
                 </div>
 
                 {/* Lista de mensajes */}
-                <div className="flex-grow p-4 overflow-y-auto space-y-3 bg-zinc-50">
+                <div className="flex-grow p-4 overflow-y-auto space-y-3 bg-canvas">
                     {loading && messages.length === 0 ? (
-                        <div className="flex items-center justify-center h-full text-xs text-zinc-400">
+                        <div className="flex items-center justify-center h-full text-xs text-ink-secondary">
                             Cargando mensajes...
                         </div>
+                    ) : loadError && messages.length === 0 ? (
+                        <div
+                            role="alert"
+                            className="flex flex-col items-center justify-center h-full text-center p-6"
+                        >
+                            <div className="w-12 h-12 rounded-2xl bg-status-danger/10 border border-status-danger/30 text-status-danger flex items-center justify-center mb-3">
+                                <FiAlertCircle size={22} aria-hidden="true" />
+                            </div>
+                            <p className="text-sm font-semibold text-ink-primary mb-1">
+                                No se pudo cargar la conversación
+                            </p>
+                            <p className="text-xs text-ink-secondary mb-4 max-w-xs">
+                                {loadError}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => loadMessages(false)}
+                                className="fk-btn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            >
+                                Reintentar
+                            </button>
+                        </div>
                     ) : messages.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full text-center p-6 text-zinc-400">
-                            <span className="text-4xl mb-2">👋</span>
-                            <p className="text-sm font-semibold text-zinc-700">
+                        <div className="flex flex-col items-center justify-center h-full text-center p-6">
+                            <div className="w-12 h-12 rounded-2xl bg-elevated border border-border-subtle text-ink-secondary flex items-center justify-center mb-3">
+                                <FiMessageSquare size={22} aria-hidden="true" />
+                            </div>
+                            <p className="text-sm font-semibold text-ink-primary">
                                 Inicia la conversación con {recipientName}
                             </p>
-                            <p className="text-xs text-zinc-500 mt-1 max-w-xs">
+                            <p className="text-xs text-ink-secondary mt-1 max-w-xs">
                                 Saluda, comparte ideas sobre proyectos o haz una pregunta profesional.
                             </p>
                         </div>
@@ -217,14 +332,16 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                                         <div
                                             className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-sm ${
                                                 isMe
-                                                    ? 'bg-[#829821] text-white rounded-br-sm'
-                                                    : 'bg-white text-zinc-800 border border-zinc-200 rounded-bl-sm'
+                                                    ? 'bg-brand-solid text-brand-on rounded-br-sm'
+                                                    : 'bg-surface text-ink-primary border border-border-subtle rounded-bl-sm'
                                             }`}
                                         >
-                                            <p className="whitespace-pre-wrap break-words">{m.message_text}</p>
+                                            <p className="whitespace-pre-wrap break-words text-inherit">
+                                                {m.message_text}
+                                            </p>
                                         </div>
                                     )}
-                                    <span className="text-[10px] text-zinc-400 mt-1 px-1">
+                                    <span className="text-[10px] text-ink-muted mt-1 px-1 tabular-nums">
                                         {new Date(m.created_at).toLocaleTimeString([], {
                                             hour: '2-digit',
                                             minute: '2-digit',
@@ -239,40 +356,43 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
 
                 {/* Selector de emoticonos y stickers */}
                 {showPicker && (
-                    <div className="border-t border-zinc-200 bg-white px-3 pt-2.5 pb-3">
-                        <div className="flex items-center gap-2 mb-2.5 border-b border-zinc-100 pb-2">
+                    <div className="border-t border-border-subtle bg-surface px-3 pt-2.5 pb-3">
+                        <div className="flex items-center gap-2 mb-2.5 border-b border-border-subtle pb-2">
                             <button
                                 type="button"
                                 onClick={() => setPickerTab('emojis')}
-                                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                     pickerTab === 'emojis'
-                                        ? 'bg-[#829821] text-white'
-                                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                                        ? 'bg-brand-solid text-brand-on border-transparent'
+                                        : 'bg-elevated text-ink-secondary border-border-subtle hover:text-ink-primary'
                                 }`}
                             >
-                                😊 Emoticonos
+                                <FiSmile size={14} aria-hidden="true" />
+                                <span>Emoticonos</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setPickerTab('stickers')}
-                                className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                     pickerTab === 'stickers'
-                                        ? 'bg-[#829821] text-white'
-                                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                                        ? 'bg-brand-solid text-brand-on border-transparent'
+                                        : 'bg-elevated text-ink-secondary border-border-subtle hover:text-ink-primary'
                                 }`}
                             >
-                                🎨 Stickers
+                                <FiImage size={14} aria-hidden="true" />
+                                <span>Stickers</span>
                             </button>
                         </div>
 
                         {pickerTab === 'emojis' ? (
-                            <div className="grid grid-cols-8 gap-1 max-h-36 overflow-y-auto">
+                            <div className="grid grid-cols-7 sm:grid-cols-8 gap-1 max-h-36 overflow-y-auto">
                                 {CHAT_EMOJIS.map((emoji) => (
                                     <button
                                         key={emoji}
                                         type="button"
                                         onClick={() => handleEmojiClick(emoji)}
-                                        className="text-xl p-1.5 rounded-lg hover:bg-zinc-100 transition-transform hover:scale-110"
+                                        aria-label={`Insertar ${emoji}`}
+                                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-xl rounded-lg hover:bg-elevated transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                     >
                                         {emoji}
                                     </button>
@@ -286,7 +406,7 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                                         type="button"
                                         onClick={() => handleStickerClick(sticker)}
                                         disabled={sending}
-                                        className={`p-2 rounded-xl bg-gradient-to-br ${sticker.bg} border ${sticker.border} flex flex-col items-center gap-0.5 hover:scale-[1.03] transition-transform`}
+                                        className={`min-h-[44px] p-2 rounded-xl bg-gradient-to-br ${sticker.bg} border ${sticker.border} flex flex-col items-center gap-0.5 hover:scale-[1.03] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus`}
                                     >
                                         <span className="text-2xl">{sticker.emoji}</span>
                                         <span className={`text-[10px] font-bold ${sticker.text} truncate max-w-full`}>
@@ -302,20 +422,21 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                 {/* Formulario de envío */}
                 <form
                     onSubmit={handleSend}
-                    className="p-3 bg-white border-t border-zinc-200 flex items-center gap-2 shrink-0"
+                    className="p-3 bg-surface border-t border-border-subtle flex items-center gap-2 shrink-0"
                 >
                     <button
                         type="button"
                         onClick={() => setShowPicker((prev) => !prev)}
-                        className={`p-2.5 rounded-xl text-lg transition-colors shrink-0 ${
+                        className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                             showPicker
-                                ? 'bg-[#829821]/15 text-[#829821]'
-                                : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-600'
+                                ? 'bg-brand-tint border-brand-tint-border text-brand-text'
+                                : 'bg-elevated hover:bg-canvas border-border-subtle text-ink-secondary hover:text-ink-primary'
                         }`}
                         title="Emoticonos y Stickers"
                         aria-label="Abrir selector de emoticonos y stickers"
+                        aria-expanded={showPicker}
                     >
-                        😊
+                        <FiSmile size={18} aria-hidden="true" />
                     </button>
                     <input
                         ref={inputRef}
@@ -323,16 +444,17 @@ export const ChatModal = ({ isOpen, onClose, targetUser }) => {
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
                         placeholder={`Escribe un mensaje a ${recipientName}...`}
-                        className="flex-grow min-w-0 px-4 py-2.5 bg-zinc-100 focus:bg-white border border-transparent focus:border-[#829821] rounded-xl text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none transition-all"
+                        aria-label={`Escribe un mensaje a ${recipientName}`}
+                        className="fk-input flex-grow min-w-0"
                         disabled={sending}
                     />
                     <button
                         type="submit"
                         disabled={sending || !newMessage.trim()}
-                        className="px-4 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl text-sm shadow-sm transition-all disabled:opacity-40 flex items-center gap-1.5 shrink-0"
+                        className="fk-btn-primary shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         <span>Enviar</span>
-                        <span>➤</span>
+                        <FiSend size={15} aria-hidden="true" />
                     </button>
                 </form>
             </div>

@@ -17,7 +17,6 @@ import { CuentaPage } from './pages/CuentaPage';
 // import { NewProfile } from './components/ProfileComponents/NewProfile';
 import { Crear } from './pages/CrearPage';
 import { ProjectsPage } from './pages/ProjectsPage';
-import ResponsesOfQuestion from './components/ResponsesComponents/ResponsesOfQuestion';
 import { ValidatePage } from './pages/ValidatePage';
 import { UpdatePassword } from './pages/UpdatePassword';
 import { ValidateCompanyPage } from './pages/ValidateCompanyPage';
@@ -34,15 +33,15 @@ import { NewProfilePage } from './pages/NewProfilePage';
 
 function App() {
     return (
-        <div className="min-h-screen flex flex-col bg-zinc-950 font-myFontFamily text-zinc-50 pb-16 md:pb-0 overflow-x-clip">
+        <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] font-myFontFamily text-[var(--text-primary)] pb-16 md:pb-0 overflow-x-clip transition-colors">
             <Toaster
                 position="bottom-right"
                 containerClassName="!bottom-20 md:!bottom-4"
                 toastOptions={{
                     style: {
-                        background: '#18181b',
-                        color: '#fafafa',
-                        border: '1px solid #27272a',
+                        background: 'var(--bg-surface)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-subtle)',
                     },
                 }}
             />

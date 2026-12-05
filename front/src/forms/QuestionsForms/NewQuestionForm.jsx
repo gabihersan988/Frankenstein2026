@@ -1,4 +1,3 @@
-import PropType from 'prop-types';
 import { useContext, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Loading from '../../components/loading';
@@ -8,6 +7,12 @@ import { AuthContext } from '../../context/AuthContext';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { questionSchema } from '../../../schemas/questionSchema';
+import {
+    FiArrowLeft,
+    FiArrowRight,
+    FiHelpCircle,
+    FiLock,
+} from 'react-icons/fi';
 
 const NewQuestionForm = () => {
     const navigate = useNavigate();
@@ -48,39 +53,49 @@ const NewQuestionForm = () => {
 
     if (!user) {
         return (
-            <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-2xl border border-zinc-200 shadow-sm text-center">
-                <span className="text-4xl block mb-3">🔒</span>
-                <h2 className="text-xl font-bold text-zinc-900 mb-2">Inicia sesión para preguntar</h2>
-                <p className="text-sm text-zinc-500 mb-6">
+            <section
+                aria-label="Iniciar sesión para preguntar"
+                className="fk-card max-w-md mx-auto my-12 p-8 text-center"
+            >
+                <div className="w-14 h-14 rounded-2xl bg-elevated border border-border-subtle text-ink-secondary flex items-center justify-center mx-auto mb-4">
+                    <FiLock size={24} aria-hidden="true" />
+                </div>
+                <h2 className="text-xl font-bold text-ink-primary mb-2">
+                    Inicia sesión para preguntar
+                </h2>
+                <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
                     Debes contar con una cuenta activa en Frankenstein para participar en la comunidad técnica.
                 </p>
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all"
+                    className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    Iniciar Sesión
+                    <span>Iniciar Sesión</span>
+                    <FiArrowRight size={15} aria-hidden="true" />
                 </Link>
-            </div>
+            </section>
         );
     }
 
     return (
-        <div className="max-w-2xl mx-auto px-4 py-8">
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+        <div className="max-w-2xl mx-auto px-4 py-8 w-full">
+            <div className="fk-card p-6 sm:p-8">
                 {/* Cabecera del formulario */}
-                <div className="mb-6 pb-4 border-b border-zinc-100">
+                <div className="mb-6 pb-4 border-b border-border-subtle">
                     <Link
                         to="/questions"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 -my-2 lg:my-0 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-primary active:text-ink-primary transition-colors mb-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <span>←</span>
+                        <FiArrowLeft size={14} aria-hidden="true" />
                         <span>Volver a preguntas</span>
                     </Link>
-                    <h1 className="text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-2">
-                        <span>💡</span>
+                    <h1 className="text-2xl font-bold text-ink-primary tracking-tight flex items-center gap-2.5">
+                        <span className="w-9 h-9 rounded-xl bg-brand-subtle text-brand-ink border border-border-subtle inline-flex items-center justify-center shrink-0">
+                            <FiHelpCircle size={18} aria-hidden="true" />
+                        </span>
                         <span>Formular una Pregunta</span>
                     </h1>
-                    <p className="text-sm text-zinc-500 mt-1">
+                    <p className="text-sm text-ink-secondary mt-1.5 leading-relaxed">
                         Sé específico e incluye la tecnología y contexto necesario para recibir respuestas rápidas y de calidad.
                     </p>
                 </div>
@@ -94,20 +109,28 @@ const NewQuestionForm = () => {
                     <div>
                         <label
                             htmlFor="question_title"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Título descriptivo
                         </label>
                         <input
-                            className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                            className="fk-input"
                             type="text"
                             name="question_title"
                             id="question_title"
+                            aria-invalid={errors.question_title ? 'true' : 'false'}
+                            aria-describedby={
+                                errors.question_title ? 'question_title-error' : undefined
+                            }
                             placeholder="Ej: ¿Cómo optimizar un renderizado condicional en React 18?"
                             {...register('question_title')}
                         />
                         {errors.question_title && (
-                            <p className="text-xs text-rose-500 mt-1">
+                            <p
+                                id="question_title-error"
+                                role="alert"
+                                className="fk-error-text mt-1"
+                            >
                                 {errors.question_title?.message}
                             </p>
                         )}
@@ -117,20 +140,28 @@ const NewQuestionForm = () => {
                     <div>
                         <label
                             htmlFor="technology"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Tecnología o Lenguaje
                         </label>
                         <input
-                            className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                            className="fk-input"
                             type="text"
                             name="technology"
                             id="technology"
+                            aria-invalid={errors.technology ? 'true' : 'false'}
+                            aria-describedby={
+                                errors.technology ? 'technology-error' : undefined
+                            }
                             placeholder="Ej: React, Node.js, Python, Tailwind, Docker..."
                             {...register('technology')}
                         />
                         {errors.technology && (
-                            <p className="text-xs text-rose-500 mt-1">
+                            <p
+                                id="technology-error"
+                                role="alert"
+                                className="fk-error-text mt-1"
+                            >
                                 {errors.technology?.message}
                             </p>
                         )}
@@ -140,20 +171,30 @@ const NewQuestionForm = () => {
                     <div>
                         <label
                             htmlFor="question_description"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Detalle del problema y qué has intentado
                         </label>
                         <textarea
-                            className="w-full px-4 py-3 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all resize-none"
+                            className="fk-input resize-none min-h-[140px]"
                             name="question_description"
                             id="question_description"
                             rows="6"
+                            aria-invalid={errors.question_description ? 'true' : 'false'}
+                            aria-describedby={
+                                errors.question_description
+                                    ? 'question_description-error'
+                                    : undefined
+                            }
                             placeholder="Explica qué quieres lograr, qué código o configuración tienes y el error exacto que recibes..."
                             {...register('question_description')}
                         />
                         {errors.question_description && (
-                            <p className="text-xs text-rose-500 mt-1">
+                            <p
+                                id="question_description-error"
+                                role="alert"
+                                className="fk-error-text mt-1"
+                            >
                                 {errors.question_description?.message}
                             </p>
                         )}
@@ -163,16 +204,16 @@ const NewQuestionForm = () => {
                     <div className="pt-2">
                         {loading ? (
                             <div className="py-2 flex justify-center">
-                                <Loading />
+                                <Loading label="Publicando pregunta..." />
                             </div>
                         ) : (
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-3 px-4 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-2"
+                                className="fk-btn-primary w-full py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 <span>Publicar Pregunta en la Comunidad</span>
-                                <span>→</span>
+                                <FiArrowRight size={16} aria-hidden="true" />
                             </button>
                         )}
                     </div>

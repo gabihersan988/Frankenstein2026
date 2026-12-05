@@ -7,6 +7,12 @@ import { AuthContext } from '../../context/AuthContext';
 import { Link, useParams } from 'react-router-dom';
 import useQuestion from '../../hooks/QuestionsHook/useQuestion';
 import { useProfile } from '../../hooks/profilehook/useProfile';
+import {
+    FiAlertTriangle,
+    FiArrowRight,
+    FiEdit3,
+    FiMessageSquare,
+} from 'react-icons/fi';
 
 const NewResponseForm = ({ setIdResponse }) => {
     const [response_text, setResponse_text] = useState('');
@@ -40,23 +46,27 @@ const NewResponseForm = ({ setIdResponse }) => {
 
     if (!user) {
         return (
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 text-center shadow-sm">
-                <div className="w-12 h-12 bg-[#829821]/10 text-[#829821] rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
-                    ✍️
+            <section
+                aria-label="Iniciar sesión para responder"
+                className="fk-card p-6 text-center"
+            >
+                <div className="w-12 h-12 bg-brand-subtle text-brand-ink border border-border-subtle rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <FiEdit3 size={20} aria-hidden="true" />
                 </div>
-                <h3 className="text-base font-semibold text-zinc-900 mb-1">
+                <h3 className="text-base font-bold text-ink-primary mb-1">
                     ¿Conoces la solución a esta consulta?
                 </h3>
-                <p className="text-xs text-zinc-500 mb-4 max-w-sm mx-auto">
+                <p className="text-xs sm:text-sm text-ink-secondary mb-4 max-w-sm mx-auto leading-relaxed">
                     Inicia sesión en tu cuenta para aportar tu respuesta y ayudar a la comunidad.
                 </p>
                 <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white text-sm font-medium rounded-xl shadow-sm transition-all"
+                    className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    Iniciar sesión para responder
+                    <span>Iniciar sesión para responder</span>
+                    <FiArrowRight size={15} aria-hidden="true" />
                 </Link>
-            </div>
+            </section>
         );
     }
 
@@ -66,8 +76,18 @@ const NewResponseForm = ({ setIdResponse }) => {
 
     if (!canRespond) {
         return (
-            <div className="bg-amber-50 rounded-2xl border border-amber-200 p-5 text-sm text-amber-800">
-                <p className="font-medium">Solo expertos, empresas o el autor pueden responder preguntas.</p>
+            <div
+                role="note"
+                className="fk-card p-5 border-status-warning/40 bg-status-warning/10 flex items-start gap-3 text-sm text-ink-primary"
+            >
+                <FiAlertTriangle
+                    size={18}
+                    aria-hidden="true"
+                    className="text-status-warning shrink-0 mt-0.5"
+                />
+                <p className="font-medium leading-relaxed">
+                    Solo expertos, empresas o el autor pueden responder preguntas.
+                </p>
             </div>
         );
     }
@@ -75,20 +95,27 @@ const NewResponseForm = ({ setIdResponse }) => {
     return (
         <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-2xl border border-zinc-200/80 p-6 shadow-sm space-y-4"
+            className="fk-card p-5 sm:p-6 space-y-4"
         >
-            <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-zinc-900 flex items-center gap-2">
-                    <span>💬</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                    htmlFor="response_text"
+                    className="text-base font-bold text-ink-primary flex items-center gap-2 cursor-pointer"
+                >
+                    <FiMessageSquare
+                        size={18}
+                        aria-hidden="true"
+                        className="text-ink-secondary shrink-0"
+                    />
                     <span>Tu Respuesta Técnica</span>
-                </h3>
-                <span className="text-xs text-zinc-400">
+                </label>
+                <span className="text-xs text-ink-muted tabular-nums">
                     {response_text.length} caracteres
                 </span>
             </div>
 
             <textarea
-                className="w-full px-4 py-3 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all resize-none"
+                className="fk-input resize-none min-h-[112px]"
                 name="response_text"
                 id="response_text"
                 value={response_text}
@@ -100,15 +127,15 @@ const NewResponseForm = ({ setIdResponse }) => {
 
             <div className="flex justify-end">
                 {loading ? (
-                    <Loading />
+                    <Loading label="Publicando respuesta..." />
                 ) : (
                     <button
                         type="submit"
                         disabled={loading || !response_text.trim()}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] disabled:opacity-50 text-white font-medium rounded-xl shadow-sm transition-all text-sm"
+                        className="fk-btn-primary w-full sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
                         <span>Publicar Respuesta</span>
-                        <span>→</span>
+                        <FiArrowRight size={15} aria-hidden="true" />
                     </button>
                 )}
             </div>

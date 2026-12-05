@@ -5,10 +5,17 @@ const Loading = ({ label = 'Cargando...' }) => {
         <div
             role="status"
             aria-live="polite"
-            className="flex flex-col items-center justify-center gap-3 py-6"
+            className="flex flex-col items-center justify-center gap-3 py-6 px-4 text-center"
         >
-            <div className="w-9 h-9 rounded-full border-2 border-zinc-800 border-t-[#829821] animate-spin" />
-            {label && <span className="text-xs font-medium text-zinc-400">{label}</span>}
+            <div
+                aria-hidden="true"
+                className="w-9 h-9 rounded-full border-[3px] border-border-subtle border-t-brand-solid animate-spin motion-reduce:animate-none"
+            />
+            {label && (
+                <span className="text-xs sm:text-sm font-medium text-ink-secondary">
+                    {label}
+                </span>
+            )}
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext, useMemo } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { updateProfileService } from '../../services/profileServices';
@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { useProfile } from '../../hooks/profilehook/useProfile';
+import { FiArrowLeft, FiCamera, FiUser } from 'react-icons/fi';
 
 export const UpdateProfile = () => {
     const location = useLocation();
@@ -17,7 +18,10 @@ export const UpdateProfile = () => {
     const { id } = useParams();
     const fallbackId = id || user?.register_id;
     const { profile: fetchedProfile, updateProfile } = useProfile(fallbackId);
-    const profile = location.state?.profile || fetchedProfile || {};
+    const profile = useMemo(
+        () => location.state?.profile || fetchedProfile || {},
+        [location.state?.profile, fetchedProfile]
+    );
 
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
@@ -26,7 +30,6 @@ export const UpdateProfile = () => {
     const {
         register,
         handleSubmit,
-        setValue,
         reset,
         formState: { errors },
     } = useForm({
@@ -112,18 +115,18 @@ export const UpdateProfile = () => {
 
     return (
         <main className="flex-grow max-w-2xl mx-auto px-4 py-8 w-full">
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+            <div className="fk-card p-6 sm:p-8">
                 {/* Cabecera */}
-                <div className="mb-6 pb-4 border-b border-zinc-100 flex items-center justify-between">
+                <div className="mb-6 pb-4 border-b border-border-subtle flex items-center justify-between">
                     <div>
                         <Link
                             to={`/profile/${user?.register_id}`}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors mb-2"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-brand-text transition-colors mb-2 rounded-lg px-1 py-1 min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            <span>←</span>
+                            <FiArrowLeft size={14} aria-hidden="true" className="shrink-0" />
                             <span>Volver a Mi Perfil</span>
                         </Link>
-                        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+                        <h1 className="text-2xl font-bold text-ink-primary tracking-tight">
                             Editar Perfil
                         </h1>
                     </div>
@@ -132,33 +135,35 @@ export const UpdateProfile = () => {
                 <form onSubmit={handleSubmit(handleForm, onError)} className="space-y-6">
                     <input type="hidden" {...register('profile_role')} />
                     {/* Avatar uploader */}
-                    <div className="flex flex-col items-center justify-center p-4 bg-zinc-50 rounded-2xl border border-zinc-200/60">
+                    <div className="fk-surface flex flex-col items-center justify-center p-4">
                         <div className="relative mb-3">
                             {image ? (
                                 <img
                                     src={URL.createObjectURL(image)}
                                     alt="Preview"
-                                    className="w-28 h-28 object-cover rounded-full border-4 border-[#829821] shadow-md"
+                                    className="w-28 h-28 object-cover rounded-full border-4 border-brand-solid shadow-md"
                                 />
                             ) : profile.avatar ? (
                                 <img
                                     loading="lazy"
                                     src={`${import.meta.env.VITE_BASE_URL}/uploads/${profile.avatar}`}
                                     alt={profile.profile_name || 'Avatar'}
-                                    className="w-28 h-28 object-cover rounded-full border-4 border-zinc-200 shadow-md"
+                                    className="w-28 h-28 object-cover rounded-full border-4 border-border-strong shadow-md"
                                 />
                             ) : (
-                                <div className="w-28 h-28 rounded-full bg-zinc-200 flex items-center justify-center text-3xl text-zinc-500 font-bold border-4 border-zinc-300">
-                                    {profile.profile_name?.[0]?.toUpperCase() || '👤'}
+                                <div className="w-28 h-28 rounded-full bg-surface flex items-center justify-center text-3xl text-ink-muted font-bold border-4 border-border-strong">
+                                    {profile.profile_name?.[0]?.toUpperCase() || (
+                                        <FiUser size={32} aria-hidden="true" className="shrink-0" />
+                                    )}
                                 </div>
                             )}
                         </div>
 
                         <label
                             htmlFor="avatar"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-xl border border-zinc-200 cursor-pointer shadow-sm transition-all"
+                            className="fk-btn-secondary px-4 py-2 min-h-[40px] text-xs cursor-pointer"
                         >
-                            <span>📷</span>
+                            <FiCamera size={14} aria-hidden="true" className="shrink-0" />
                             <span>{image ? 'Cambiar imagen' : 'Subir nuevo avatar'}</span>
                             <input
                                 type="file"
@@ -177,13 +182,13 @@ export const UpdateProfile = () => {
                             <button
                                 type="button"
                                 onClick={() => setImage(null)}
-                                className="text-xs text-red-500 hover:underline mt-1 font-medium"
+                                className="text-xs text-status-danger hover:underline mt-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded px-1"
                             >
                                 Cancelar nueva foto
                             </button>
                         )}
                         {errors.avatar && (
-                            <p className="text-xs text-rose-500 mt-1">
+                            <p className="fk-error-text">
                                 {errors.avatar?.message}
                             </p>
                         )}
@@ -194,7 +199,7 @@ export const UpdateProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_name"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Nombre
                             </label>
@@ -202,10 +207,10 @@ export const UpdateProfile = () => {
                                 type="text"
                                 id="profile_name"
                                 {...register('profile_name')}
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                             />
                             {errors.profile_name && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_name?.message}
                                 </p>
                             )}
@@ -214,7 +219,7 @@ export const UpdateProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_lastname"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Apellidos
                             </label>
@@ -222,10 +227,10 @@ export const UpdateProfile = () => {
                                 type="text"
                                 id="profile_lastname"
                                 {...register('profile_lastname')}
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                             />
                             {errors.profile_lastname && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_lastname?.message}
                                 </p>
                             )}
@@ -237,7 +242,7 @@ export const UpdateProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_username"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Nickname
                             </label>
@@ -245,10 +250,10 @@ export const UpdateProfile = () => {
                                 type="text"
                                 id="profile_username"
                                 {...register('profile_username')}
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                             />
                             {errors.profile_username && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_username?.message}
                                 </p>
                             )}
@@ -257,7 +262,7 @@ export const UpdateProfile = () => {
                         <div>
                             <label
                                 htmlFor="birthdate"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Fecha de nacimiento
                             </label>
@@ -265,10 +270,10 @@ export const UpdateProfile = () => {
                                 type="date"
                                 id="birthdate"
                                 {...register('birthdate')}
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                             />
                             {errors.birthdate && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.birthdate?.message}
                                 </p>
                             )}
@@ -279,7 +284,7 @@ export const UpdateProfile = () => {
                     <div>
                         <label
                             htmlFor="profile_role"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Rol actual
                         </label>
@@ -288,9 +293,9 @@ export const UpdateProfile = () => {
                             id="profile_role"
                             value={profile.profile_role || 'student'}
                             readOnly
-                            className="w-full px-4 py-2.5 bg-zinc-100 rounded-xl border border-zinc-200 text-zinc-600 text-sm cursor-not-allowed"
+                            className="fk-input bg-canvas text-ink-secondary border-border-subtle cursor-default"
                         />
-                        <p className="text-xs text-zinc-400 mt-1">
+                        <p className="text-xs text-ink-muted mt-1">
                             * Para solicitar un cambio de rol ponte en contacto con los administradores de la plataforma.
                         </p>
                     </div>
@@ -300,7 +305,7 @@ export const UpdateProfile = () => {
                         <div>
                             <label
                                 htmlFor="company_name"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Empresa
                             </label>
@@ -308,10 +313,10 @@ export const UpdateProfile = () => {
                                 type="text"
                                 id="company_name"
                                 {...register('company_name')}
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                             />
                             {errors.company_name && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.company_name?.message}
                                 </p>
                             )}
@@ -323,14 +328,14 @@ export const UpdateProfile = () => {
                         <button
                             type="submit"
                             disabled={sending}
-                            className="w-full py-3 px-4 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="fk-btn-primary w-full"
                         >
                             {sending ? 'Guardando cambios...' : 'Guardar y Actualizar Perfil'}
                         </button>
                     </div>
 
                     {error && (
-                        <p className="text-center text-rose-500 text-sm mt-2">{error}</p>
+                        <p className="fk-error-text text-center mt-2">{error}</p>
                     )}
                 </form>
             </div>

@@ -2,20 +2,36 @@ import { useContext, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { useNavigate, Link } from 'react-router-dom';
+import { FiArrowLeft, FiKey, FiLoader } from 'react-icons/fi';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ForgotPasswordPage = () => {
     const { authFP } = useContext(AuthContext);
     const [email, setEmail] = useState('');
+    const [emailError, setEmailError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
+    const validateEmail = (value) => {
+        const trimmed = value.trim();
+        if (!trimmed) return 'Campo obligatorio';
+        if (!EMAIL_PATTERN.test(trimmed)) return 'No es un email válido';
+        return '';
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!email.trim()) return;
+        const validationMessage = validateEmail(email);
+        if (validationMessage) {
+            setEmailError(validationMessage);
+            return;
+        }
 
         try {
             setLoading(true);
-            await authFP(email);
+            setEmailError('');
+            await authFP(email.trim());
             toast.success('Si el correo existe, recibirás un enlace de recuperación');
             navigate('/login');
         } catch (error) {
@@ -26,50 +42,80 @@ const ForgotPasswordPage = () => {
     };
 
     return (
-        <main className="flex-grow flex items-center justify-center px-4 py-12">
-            <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+        <main className="flex-grow flex items-center justify-center px-4 py-12 w-full">
+            <div className="fk-card w-full max-w-md p-6 sm:p-8">
                 <div className="text-center mb-6">
-                    <span className="text-4xl block mb-2">🔑</span>
-                    <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+                    <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-tint-border text-brand-text flex items-center justify-center mx-auto mb-3">
+                        <FiKey size={24} aria-hidden="true" />
+                    </div>
+                    <h1 className="text-2xl font-bold text-ink-primary tracking-tight">
                         Recuperar Contraseña
                     </h1>
-                    <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+                    <p className="text-xs sm:text-sm text-ink-secondary mt-1">
                         Introduce tu correo electrónico registrado y te enviaremos las instrucciones de restablecimiento.
                     </p>
                 </div>
 
                 <form noValidate onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label htmlFor="email" className="block text-sm font-semibold text-zinc-800 mb-1">
+                        <label htmlFor="email" className="fk-label">
                             Correo electrónico
                         </label>
                         <input
                             type="email"
                             id="email"
                             placeholder="tu@email.com"
-                            className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                            aria-invalid={Boolean(emailError)}
+                            aria-describedby={emailError ? 'forgot-email-error' : undefined}
+                            className={`fk-input ${
+                                emailError ? 'border-status-danger focus:border-status-danger' : ''
+                            }`}
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                                const next = e.target.value;
+                                setEmail(next);
+                                if (emailError) {
+                                    setEmailError(validateEmail(next));
+                                }
+                            }}
+                            onBlur={() => {
+                                if (email.trim()) {
+                                    setEmailError(validateEmail(email));
+                                }
+                            }}
                             autoComplete="email"
                             required
                         />
+                        {emailError && (
+                            <p id="forgot-email-error" role="alert" className="fk-error-text">
+                                {emailError}
+                            </p>
+                        )}
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading || !email.trim()}
-                        className="w-full py-3 px-4 bg-[#829821] hover:bg-[#72851d] disabled:opacity-50 text-white font-medium rounded-xl shadow-sm transition-all duration-200 text-sm"
+                        aria-busy={loading}
+                        className="fk-btn-primary w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        {loading ? 'Enviando enlace...' : 'Enviar enlace de recuperación'}
+                        {loading ? (
+                            <>
+                                <FiLoader size={16} className="animate-spin" aria-hidden="true" />
+                                <span>Enviando enlace...</span>
+                            </>
+                        ) : (
+                            <span>Enviar enlace de recuperación</span>
+                        )}
                     </button>
                 </form>
 
-                <div className="text-center pt-5 mt-5 border-t border-zinc-100 text-xs sm:text-sm text-zinc-600">
+                <div className="text-center pt-4 mt-5 border-t border-border-subtle text-xs sm:text-sm text-ink-secondary">
                     <Link
                         to="/login"
-                        className="inline-flex items-center gap-1.5 font-medium text-[#829821] hover:underline"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-2 font-medium text-brand-text hover:underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <span>←</span>
+                        <FiArrowLeft size={15} aria-hidden="true" />
                         <span>Volver al inicio de sesión</span>
                     </Link>
                 </div>

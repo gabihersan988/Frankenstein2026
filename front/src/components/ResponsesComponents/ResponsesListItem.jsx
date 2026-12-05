@@ -3,13 +3,12 @@ import moment from 'moment';
 import { Link } from 'react-router-dom';
 import AddVoteForm from '../../forms/VoteForms/AddVoteForm';
 import { insertResponseVoteService } from '../../services/responsesService';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { AuthContext } from '../../context/AuthContext';
-import useResponses from '../../hooks/ResponsesHook/useResponses';
 
-const ResponsesListItem = ({ response }) => {
+const ResponsesListItem = ({ response, addResponseVote }) => {
     const { user, token } = useContext(AuthContext);
-    const { addResponseVote } = useResponses(response.response_id);
+    const [avatarError, setAvatarError] = useState(false);
 
     const authorName =
         response.profile_name && response.profile_lastname
@@ -18,38 +17,44 @@ const ResponsesListItem = ({ response }) => {
               response.usernameOfRegister ||
               'Usuario';
 
+    const hasAvatar = Boolean(response.avatar) && !avatarError;
+
     return (
-        <li className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6 shadow-sm transition-all hover:border-zinc-300">
+        <li className="fk-card p-5 sm:p-6 min-w-0">
             {/* Cabecera de la respuesta: autor / fecha y votos */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-zinc-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-border-subtle min-w-0">
                 <Link
                     to={response.register_id ? `/profilepublic/${response.register_id}` : '/community'}
-                    className="flex items-center gap-3 group min-w-0"
+                    className="flex items-center gap-3 min-h-[44px] lg:min-h-0 -my-1 lg:my-0 group min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    {response.avatar ? (
+                    {hasAvatar ? (
                         <img
                             loading="lazy"
                             src={`${import.meta.env.VITE_BASE_URL}/uploads/${response.avatar}`}
                             alt={authorName}
-                            className="w-9 h-9 rounded-full object-cover border border-zinc-200 shrink-0"
+                            onError={() => setAvatarError(true)}
+                            className="w-9 h-9 rounded-full object-cover border border-border-subtle shrink-0"
                         />
                     ) : (
-                        <div className="w-9 h-9 rounded-full bg-[#829821]/15 text-[#6c7f1a] font-bold flex items-center justify-center text-sm border border-[#829821]/20 shrink-0">
-                            {authorName[0]?.toUpperCase() || '💬'}
+                        <div
+                            aria-hidden="true"
+                            className="w-9 h-9 rounded-full bg-elevated text-ink-primary font-bold flex items-center justify-center text-sm uppercase border border-border-subtle shrink-0"
+                        >
+                            {authorName[0] || 'U'}
                         </div>
                     )}
                     <div className="min-w-0">
-                        <div className="text-sm font-semibold text-zinc-900 group-hover:text-[#829821] transition-colors truncate">
+                        <div className="text-sm font-semibold text-ink-primary group-hover:text-brand-text group-active:text-brand-text transition-colors truncate">
                             {authorName}
                         </div>
-                        <time className="text-xs text-zinc-400">
+                        <time dateTime={response.created_at} className="text-xs text-ink-muted block">
                             {moment(response.created_at).format('DD/MM/YYYY [a las] HH:mm')}
                         </time>
                     </div>
                 </Link>
 
                 {/* Widget de Votación */}
-                <div className="flex items-center bg-zinc-50 px-3 py-1.5 rounded-xl border border-zinc-200/60 self-start sm:self-auto">
+                <div className="flex items-center bg-elevated px-3 py-1.5 rounded-xl border border-border-subtle self-start sm:self-auto shrink-0">
                     <AddVoteForm
                         insertResponseVotesService={insertResponseVoteService}
                         addResponseVote={addResponseVote}
@@ -62,7 +67,7 @@ const ResponsesListItem = ({ response }) => {
             </div>
 
             {/* Texto de la respuesta */}
-            <p className="text-sm sm:text-base text-zinc-700 leading-relaxed whitespace-pre-line">
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed whitespace-pre-line break-words min-w-0">
                 {response.response_text}
             </p>
         </li>
@@ -71,6 +76,7 @@ const ResponsesListItem = ({ response }) => {
 
 ResponsesListItem.propTypes = {
     response: PropType.object.isRequired,
+    addResponseVote: PropType.func,
 };
 
 export default ResponsesListItem;

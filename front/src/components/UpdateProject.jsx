@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { projectSchema } from '../../schemas/projectShema';
 import { ImageAdjusterModal } from './ImageAdjusterModal';
+import { FiImage, FiScissors, FiX } from 'react-icons/fi';
 
 export const UpdateProject = ({ updateProject, removeProject }) => {
     const [error, setError] = useState('');
@@ -90,8 +91,8 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
     };
     return (
         <main className="flex-grow max-w-2xl mx-auto px-4 sm:px-6 py-10 w-full">
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
-                <h1 className="text-2xl sm:text-3xl text-center text-zinc-900 font-bold mb-6 tracking-tight">
+            <div className="fk-card p-6 sm:p-8">
+                <h1 className="text-2xl sm:text-3xl text-center text-ink-primary font-bold mb-6 tracking-tight">
                     {project?.project_title ? `Editar: ${project.project_title}` : 'Editar proyecto'}
                 </h1>
                 <form
@@ -108,11 +109,11 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                                     import.meta.env.VITE_BASE_URL
                                 }/uploads/${project.project_photo}`}
                                 alt={project?.project_title || 'Proyecto'}
-                                className="w-44 h-44 object-cover rounded-xl border border-zinc-200 shadow-sm"
+                                className="w-44 h-44 object-cover rounded-xl border border-border-subtle shadow-sm"
                             />
                         ) : (
                             <img
-                                className="w-32 h-32 object-contain rounded-xl border border-zinc-100 p-2"
+                                className="w-32 h-32 object-contain rounded-xl bg-elevated border border-border-subtle p-2"
                                 src="/apple-touch-icon.png"
                                 alt="Logo de frankenstein"
                             />
@@ -121,17 +122,17 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                     {/* FIN Imagen del proyecto -------------------------------- */}
 
                     <fieldset>
-                        <label htmlFor="project_title" className="block text-sm font-semibold text-zinc-800 mb-1">
+                        <label htmlFor="project_title" className="fk-label">
                             Título del proyecto
                         </label>
                         <input
-                            className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
+                            className="fk-input"
                             type="text"
                             id="project_title"
                             name="project_title"
                             {...register('project_title')}
                         />
-                        <p className="min-h-[1rem] text-xs text-rose-500 mt-1">
+                        <p className="fk-error-text min-h-[1rem]">
                             {errors.project_title?.message}
                         </p>
                     </fieldset>
@@ -139,76 +140,78 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                     <fieldset>
                         <label
                             htmlFor="project_description"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Descripción
                         </label>
                         <textarea
-                            className="w-full px-4 py-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-zinc-900 text-sm focus:bg-white focus:outline-none focus:border-[#829821]"
+                            className="fk-input min-h-[110px]"
                             type="text"
                             rows="4"
                             id="project_description"
                             name="project_description"
                             {...register('project_description')}
                         />
-                        <p className="min-h-[1rem] text-xs text-rose-500 mt-1">
+                        <p className="fk-error-text min-h-[1rem]">
                             {errors.project_description?.message}
                         </p>
                     </fieldset>
 
                     <fieldset className="mb-4">
-                        <label htmlFor="project_url" className="block mb-1">
+                        <label htmlFor="project_url" className="fk-label">
                             URL
                         </label>
                         <input
-                            className="w-full px-3 py-2 bg-white rounded-md border border-solid border-zinc-200 text-neutral-700"
+                            className="fk-input"
                             type="url"
                             id="project_url"
                             name="project_url"
                             // defaultValue={project.project_url}
                             {...register('project_url')}
                         />
-                        <p className="h-4 text-sm text-rose-500">
+                        <p className="fk-error-text min-h-[1rem]">
                             {errors.project_url?.message}
                         </p>
                     </fieldset>
 
                     <fieldset className="mb-4">
-                        <div className="flex items-center justify-between mb-1">
-                            <label className="block text-sm font-medium text-neutral-800">
+                        <div className="flex items-center justify-between mb-1.5">
+                            <label className="fk-label mb-0">
                                 Portada del proyecto
                             </label>
                             {image && (
                                 <button
                                     type="button"
                                     onClick={() => setIsAdjusterOpen(true)}
-                                    className="text-xs font-semibold text-[#829821] hover:text-[#a1bc28] flex items-center gap-1"
+                                    className="text-xs font-semibold text-brand-text hover:underline flex items-center gap-1 rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                 >
-                                    <span>✂️</span> Reajustar encuadre
+                                    <FiScissors size={14} aria-hidden="true" className="shrink-0" />
+                                    <span>Reajustar encuadre</span>
                                 </button>
                             )}
                         </div>
 
                         {image ? (
-                            <div className="relative w-full rounded-xl overflow-hidden border-2 border-[#829821] bg-neutral-900 shadow-sm flex flex-col">
-                                <div className="relative w-full h-44 bg-black/50 flex items-center justify-center overflow-hidden">
+                            <div className="relative w-full rounded-xl overflow-hidden border-2 border-brand-solid bg-elevated shadow-sm flex flex-col">
+                                <div className="relative w-full h-44 bg-zinc-950/90 flex items-center justify-center overflow-hidden">
                                     <img
                                         src={URL.createObjectURL(image)}
                                         alt="Preview"
                                         className="w-full h-full object-cover"
                                     />
                                 </div>
-                                <div className="p-2 bg-neutral-800 flex items-center justify-between text-xs text-white">
-                                    <span className="truncate max-w-[130px] text-zinc-300">
+                                <div className="p-2.5 bg-elevated border-t border-border-subtle flex items-center justify-between gap-2 text-xs text-ink-primary">
+                                    <span className="truncate max-w-[130px] text-ink-secondary font-medium">
                                         {image.name || 'Nueva portada'}
                                     </span>
                                     <div className="flex items-center gap-2">
                                         <button
                                             type="button"
                                             onClick={() => setIsAdjusterOpen(true)}
-                                            className="px-2.5 py-1 bg-[#829821] hover:bg-[#a1bc28] text-white font-semibold rounded shadow flex items-center gap-1"
+                                            className="px-2.5 py-1.5 min-h-[36px] bg-brand-solid hover:bg-brand-hover text-brand-on font-semibold rounded-lg shadow-sm flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                         >
-                                            <span>✂️</span> Ajustar
+                                            <FiScissors size={14} aria-hidden="true" className="shrink-0" />
+                                            <span>Ajustar</span>
                                         </button>
                                         <button
                                             type="button"
@@ -216,9 +219,11 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                                                 setImage(null);
                                                 setRawImage(null);
                                             }}
-                                            className="px-2 py-1 bg-red-600/80 hover:bg-red-700 text-white rounded"
+                                            className="inline-flex items-center justify-center px-2.5 py-1.5 min-h-[36px] bg-status-danger text-white dark:text-canvas hover:opacity-90 rounded-lg transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                            title="Quitar imagen"
+                                            aria-label="Quitar imagen"
                                         >
-                                            ✕
+                                            <FiX size={14} aria-hidden="true" className="shrink-0" />
                                         </button>
                                     </div>
                                 </div>
@@ -226,10 +231,14 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                         ) : (
                             <label
                                 htmlFor="project_photo_update"
-                                className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-neutral-300 hover:border-[#829821] rounded-lg cursor-pointer bg-neutral-50 hover:bg-neutral-100 transition-colors p-3 text-center"
+                                className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-border-strong hover:border-brand-solid rounded-xl cursor-pointer bg-elevated hover:bg-surface transition-colors p-3 text-center group"
                             >
-                                <span className="text-2xl mb-1">🖼️</span>
-                                <p className="text-xs font-semibold text-neutral-700">
+                                <FiImage
+                                    size={24}
+                                    aria-hidden="true"
+                                    className="mb-1.5 text-ink-muted group-hover:text-brand-text transition-colors shrink-0"
+                                />
+                                <p className="text-xs font-semibold text-ink-primary">
                                     Seleccionar nueva imagen para la portada
                                 </p>
                                 <input
@@ -262,7 +271,7 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                     <div className="flex flex-col sm:flex-row gap-3 pt-2">
                         <button
                             disabled={sending}
-                            className="w-full sm:w-1/2 px-4 py-2.5 text-sm font-semibold text-white bg-[#829821] hover:bg-[#72851d] rounded-xl shadow-sm focus:outline-none disabled:opacity-50 transition-colors"
+                            className="fk-btn-primary w-full sm:w-1/2 cursor-pointer"
                         >
                             {sending ? 'Enviando...' : 'Modificar proyecto'}
                         </button>
@@ -270,7 +279,7 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                         <button
                             type="button"
                             disabled={sending}
-                            className="w-full sm:w-1/2 px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm focus:outline-none disabled:opacity-50 transition-colors"
+                            className="fk-btn-danger w-full sm:w-1/2 cursor-pointer"
                             onClick={() => {
                                 if (
                                     project?.project_id &&
@@ -283,7 +292,7 @@ export const UpdateProject = ({ updateProject, removeProject }) => {
                             {sending ? 'Procesando...' : 'Eliminar proyecto'}
                         </button>
                     </div>
-                    {error ? <p className="text-xs text-rose-600 text-center mt-2">{error}</p> : null}
+                    {error ? <p className="fk-error-text text-center mt-2">{error}</p> : null}
                 </form>
             </div>
         </main>

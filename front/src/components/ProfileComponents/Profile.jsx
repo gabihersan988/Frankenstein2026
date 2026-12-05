@@ -5,8 +5,22 @@ import { Link } from 'react-router-dom';
 import { FollowButton } from '../Social/FollowButton';
 import { getFollowStatusService } from '../../services/socialService';
 import { ChatModal } from '../Messages/ChatModal';
+import {
+    FiArrowRight,
+    FiBookOpen,
+    FiBriefcase,
+    FiCalendar,
+    FiCheckCircle,
+    FiClock,
+    FiEdit2,
+    FiMessageSquare,
+    FiStar,
+    FiUser,
+    FiUsers,
+} from 'react-icons/fi';
 
 export const Profile = ({ profile = {}, updateProfile }) => {
+    void updateProfile;
     const { user, token } = useContext(AuthContext);
 
     const {
@@ -22,8 +36,13 @@ export const Profile = ({ profile = {}, updateProfile }) => {
     } = profile;
 
     const targetUserId = register_id || profile?.register_id;
+    const isAuthenticated = Boolean(user && token);
     const isOwner = Boolean(user && targetUserId && Number(user.register_id) === Number(targetUserId));
+    const canCompleteOwnProfile = Boolean(
+        user && (!targetUserId || Number(user.register_id) === Number(targetUserId))
+    );
     const [chatOpen, setChatOpen] = useState(false);
+    const [avatarError, setAvatarError] = useState(false);
 
     const [followStats, setFollowStats] = useState({
         followersCount: 0,
@@ -33,6 +52,10 @@ export const Profile = ({ profile = {}, updateProfile }) => {
         isFollower: false,
         isMutual: false,
     });
+
+    useEffect(() => {
+        setAvatarError(false);
+    }, [avatar]);
 
     useEffect(() => {
         if (!targetUserId) return;
@@ -54,61 +77,111 @@ export const Profile = ({ profile = {}, updateProfile }) => {
     }, [targetUserId, token]);
 
     if (!profile || profile.profile_name == null) {
+        if (!canCompleteOwnProfile) {
+            return (
+                <section
+                    aria-label="Perfil en construcción"
+                    className="fk-card flex flex-col items-center justify-center p-8 sm:p-12 text-center max-w-lg mx-auto my-8"
+                >
+                    <div className="w-14 h-14 rounded-2xl bg-elevated border border-border-subtle text-ink-secondary flex items-center justify-center mb-4">
+                        <FiUser size={26} aria-hidden="true" />
+                    </div>
+                    <h2 className="text-xl font-bold text-ink-primary mb-2">
+                        Perfil en construcción
+                    </h2>
+                    <p className="text-sm text-ink-secondary max-w-sm">
+                        Este usuario aún no ha completado la información pública de su perfil.
+                    </p>
+                </section>
+            );
+        }
+
         return (
-            <div className="flex flex-col items-center justify-center p-8 sm:p-12 bg-white rounded-2xl shadow-sm text-center max-w-lg mx-auto my-8 border border-zinc-200">
-                <span className="text-5xl mb-4">👤</span>
-                <h2 className="text-xl font-bold text-zinc-900 mb-2">
+            <section
+                aria-label="Perfil incompleto"
+                className="fk-card flex flex-col items-center justify-center p-8 sm:p-12 text-center max-w-lg mx-auto my-8"
+            >
+                <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-tint-border text-brand-text flex items-center justify-center mb-4">
+                    <FiUser size={26} aria-hidden="true" />
+                </div>
+                <h2 className="text-xl font-bold text-ink-primary mb-2">
                     Aún no has completado tu perfil
                 </h2>
-                <p className="text-sm text-zinc-600 mb-6 max-w-sm">
+                <p className="text-sm text-ink-secondary mb-6 max-w-sm">
                     Configura tu nombre, rol profesional y avatar para que la comunidad de Frankenstein pueda conocer tu trabajo.
                 </p>
                 <Link
                     to="/newprofile"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all"
+                    className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                     <span>Completar mi perfil</span>
-                    <span>→</span>
+                    <FiArrowRight size={16} aria-hidden="true" />
                 </Link>
-            </div>
+            </section>
         );
     }
 
     // Rol formateado y estilo
     const roleLabels = {
-        student: { label: 'Estudiante', icon: '🎓', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-        expert: { label: 'Experto', icon: '⭐', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-        company: { label: 'Empresa', icon: '🏢', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        student: {
+            label: 'Estudiante',
+            Icon: FiBookOpen,
+            color: 'bg-status-info/10 text-status-info border-status-info/30',
+        },
+        expert: {
+            label: 'Experto',
+            Icon: FiStar,
+            color: 'bg-status-warning/10 text-status-warning border-status-warning/30',
+        },
+        company: {
+            label: 'Empresa',
+            Icon: FiBriefcase,
+            color: 'bg-status-success/10 text-status-success border-status-success/30',
+        },
     };
 
     const roleInfo = roleLabels[profile_role] || {
         label: profile_role || 'Miembro',
-        icon: '👤',
-        color: 'bg-zinc-100 text-zinc-700 border-zinc-200',
+        Icon: FiUser,
+        color: 'bg-elevated text-ink-secondary border-border-subtle',
     };
+    const RoleIcon = roleInfo.Icon;
 
     return (
-        <div className="w-full bg-white rounded-2xl border border-zinc-200/80 shadow-sm overflow-hidden mb-8">
+        <section
+            aria-label="Información del perfil"
+            className="fk-card w-full overflow-hidden mb-8"
+        >
             {/* Banner superior decorativo */}
-            <div className="h-32 sm:h-40 bg-gradient-to-r from-zinc-900 via-neutral-900 to-zinc-950 relative border-b border-zinc-800">
-                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#829821_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <div className="h-32 sm:h-40 bg-elevated relative border-b border-border-subtle overflow-hidden">
+                <div
+                    className="absolute inset-0 bg-gradient-to-br from-brand-tint via-transparent to-brand-tint"
+                    aria-hidden="true"
+                />
+                <div
+                    className="absolute inset-0 opacity-35 bg-[radial-gradient(var(--brand-mark)_1px,transparent_1px)] [background-size:16px_16px]"
+                    aria-hidden="true"
+                />
             </div>
 
             {/* Contenido principal del perfil */}
             <div className="px-6 pb-6 sm:px-8 sm:pb-8">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between -mt-16 sm:-mt-20 mb-5 gap-4">
                     {/* Avatar */}
-                    <div className="relative inline-block self-center sm:self-auto">
-                        {avatar ? (
+                    <div className="relative inline-block self-center sm:self-auto shrink-0">
+                        {avatar && !avatarError ? (
                             <img
                                 loading="lazy"
                                 src={`${import.meta.env.VITE_BASE_URL}/uploads/${avatar}`}
-                                alt={`${profile_name} ${profile_lastname}`}
-                                className="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover border-4 border-white shadow-md bg-white"
+                                alt={`${profile_name} ${profile_lastname || ''}`.trim()}
+                                onError={() => setAvatarError(true)}
+                                className="w-28 h-28 sm:w-36 sm:h-36 rounded-full object-cover border-4 border-surface shadow-md bg-surface"
                             />
                         ) : (
-                            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-zinc-200 flex items-center justify-center text-4xl sm:text-5xl font-bold text-zinc-600 border-4 border-white shadow-md">
-                                {profile_name?.[0]?.toUpperCase() || '👤'}
+                            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-elevated flex items-center justify-center text-4xl sm:text-5xl font-bold text-ink-secondary border-4 border-surface shadow-md">
+                                {profile_name?.[0]?.toUpperCase() || (
+                                    <FiUser size={40} aria-hidden="true" />
+                                )}
                             </div>
                         )}
                     </div>
@@ -119,32 +192,34 @@ export const Profile = ({ profile = {}, updateProfile }) => {
                             <Link
                                 to="/profileupdate"
                                 state={{ profile }}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-all"
+                                className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
-                                <span>✏️</span>
+                                <FiEdit2 size={16} aria-hidden="true" />
                                 <span>Modificar Perfil</span>
                             </Link>
                         ) : (
                             <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-end">
                                 {followStats.isMutual && (
-                                    <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                                        <span>🤝</span>
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-status-success/10 text-status-success text-xs font-bold border border-status-success/30">
+                                        <FiUsers size={14} aria-hidden="true" />
                                         <span>Amigos</span>
                                     </span>
                                 )}
                                 {!followStats.isMutual && followStats.isFollower && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-status-info/10 text-status-info text-xs font-semibold border border-status-info/30">
                                         Te sigue
                                     </span>
                                 )}
-                                <button
-                                    type="button"
-                                    onClick={() => setChatOpen(true)}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold shadow-sm transition-all"
-                                >
-                                    <span>💬</span>
-                                    <span>Enviar Mensaje</span>
-                                </button>
+                                {isAuthenticated && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setChatOpen(true)}
+                                        className="fk-btn-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                    >
+                                        <FiMessageSquare size={16} aria-hidden="true" />
+                                        <span>Enviar Mensaje</span>
+                                    </button>
+                                )}
                                 <FollowButton
                                     targetUserId={targetUserId}
                                     initialStatus={followStats}
@@ -155,7 +230,7 @@ export const Profile = ({ profile = {}, updateProfile }) => {
                     </div>
                 </div>
 
-                {chatOpen && (
+                {isAuthenticated && !isOwner && chatOpen && (
                     <ChatModal
                         isOpen={chatOpen}
                         onClose={() => setChatOpen(false)}
@@ -164,74 +239,82 @@ export const Profile = ({ profile = {}, updateProfile }) => {
                 )}
 
                 {/* Nombre y username */}
-                <div className="space-y-1 text-center sm:text-left">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+                <div className="min-w-0 space-y-1 text-center sm:text-left">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-ink-primary tracking-tight min-w-0 break-words">
                             {profile_name} {profile_lastname}
                         </h1>
 
                         <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${roleInfo.color} self-center sm:self-auto`}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${roleInfo.color} self-center sm:self-auto shrink-0`}
                         >
-                            <span>{roleInfo.icon}</span>
+                            <RoleIcon size={13} aria-hidden="true" />
                             <span>{roleInfo.label}</span>
                         </span>
                     </div>
 
-                    <p className="text-sm font-medium text-[#829821]">
+                    <p className="text-sm font-medium text-brand-text break-words">
                         @{profile_username || 'usuario'}
                     </p>
                 </div>
 
                 {/* Contadores sociales (Seguidores, Siguiendo, Amigos) */}
-                <div className="flex items-center gap-4 sm:gap-6 mt-4 pt-4 border-t border-zinc-100 text-xs sm:text-sm justify-center sm:justify-start">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 mt-4 pt-4 border-t border-border-subtle text-xs sm:text-sm justify-center sm:justify-start">
                     <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-zinc-900">{followStats.followersCount}</span>
-                        <span className="text-zinc-500">seguidores</span>
+                        <span className="font-bold text-ink-primary tabular-nums">{followStats.followersCount}</span>
+                        <span className="text-ink-secondary">seguidores</span>
                     </div>
-                    <span className="text-zinc-300">•</span>
+                    <span className="text-border-strong" aria-hidden="true">•</span>
                     <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-zinc-900">{followStats.followingCount}</span>
-                        <span className="text-zinc-500">siguiendo</span>
+                        <span className="font-bold text-ink-primary tabular-nums">{followStats.followingCount}</span>
+                        <span className="text-ink-secondary">siguiendo</span>
                     </div>
-                    <span className="text-zinc-300">•</span>
+                    <span className="text-border-strong" aria-hidden="true">•</span>
                     <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-zinc-900">{followStats.friendsCount}</span>
-                        <span className="text-zinc-500">amigos</span>
+                        <span className="font-bold text-ink-primary tabular-nums">{followStats.friendsCount}</span>
+                        <span className="text-ink-secondary">amigos</span>
                     </div>
                 </div>
 
                 {/* Chips de metadatos del perfil */}
-                <div className="flex flex-wrap items-center gap-3 pt-4 mt-4 border-t border-zinc-100 text-xs sm:text-sm text-zinc-600 justify-center sm:justify-start">
-                    {birthdate && (
-                        <div className="flex items-center gap-1.5 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                            <span>🎂</span>
-                            <span>
-                                {new Date(birthdate).toLocaleDateString('es-ES', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                })}
-                            </span>
-                        </div>
-                    )}
+                {(birthdate || company_name) && (
+                    <div className="flex flex-wrap items-center gap-3 pt-4 mt-4 border-t border-border-subtle text-xs sm:text-sm text-ink-secondary justify-center sm:justify-start">
+                        {birthdate && (
+                            <div className="flex items-center gap-1.5 bg-elevated px-3 py-1.5 rounded-lg border border-border-subtle">
+                                <FiCalendar size={14} className="text-ink-secondary shrink-0" aria-hidden="true" />
+                                <span>
+                                    {new Date(birthdate).toLocaleDateString('es-ES', {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric',
+                                    })}
+                                </span>
+                            </div>
+                        )}
 
-                    {company_name && (
-                        <div className="flex items-center gap-1.5 bg-zinc-50 px-3 py-1.5 rounded-lg border border-zinc-200/60">
-                            <span>🏢</span>
-                            <span className="font-medium text-zinc-800">{company_name}</span>
-                            {profile_role === 'company' && (
-                                is_company_validated ? (
-                                    <span className="text-emerald-600 font-semibold text-xs ml-1">✓ Validada</span>
-                                ) : (
-                                    <span className="text-amber-600 font-semibold text-xs ml-1">⏳ Pendiente de validación</span>
-                                )
-                            )}
-                        </div>
-                    )}
-                </div>
+                        {company_name && (
+                            <div className="flex flex-wrap items-center gap-1.5 bg-elevated px-3 py-1.5 rounded-lg border border-border-subtle min-w-0 max-w-full">
+                                <FiBriefcase size={14} className="text-ink-secondary shrink-0" aria-hidden="true" />
+                                <span className="font-medium text-ink-primary break-words min-w-0">{company_name}</span>
+                                {profile_role === 'company' && (
+                                    is_company_validated ? (
+                                        <span className="inline-flex items-center gap-1 text-status-success font-semibold text-xs ml-1">
+                                            <FiCheckCircle size={13} aria-hidden="true" />
+                                            <span>Validada</span>
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-1 text-status-warning font-semibold text-xs ml-1">
+                                            <FiClock size={13} aria-hidden="true" />
+                                            <span>Pendiente de validación</span>
+                                        </span>
+                                    )
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
-        </div>
+        </section>
     );
 };
 

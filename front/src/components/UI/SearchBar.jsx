@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import PropTypes from 'prop-types';
-import { FaSearch, FaTimes } from 'react-icons/fa';
+import { FiBriefcase, FiFolder, FiMessageSquare, FiSearch, FiX } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
 const { VITE_BASE_URL } = import.meta.env;
@@ -10,17 +10,29 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
     const [results, setResults] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef(null);
+    const inputRef = useRef(null);
+    const resultsId = useId();
 
-    // Cerrar al hacer clic fuera
+    // Cerrar al hacer clic fuera o al pulsar Escape
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (containerRef.current && !containerRef.current.contains(event.target)) {
                 setIsOpen(false);
             }
         };
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && isOpen) {
+                setIsOpen(false);
+                inputRef.current?.focus();
+            }
+        };
         document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isOpen]);
 
     const fetchData = (value) => {
         fetch(`${VITE_BASE_URL}/search`)
@@ -101,16 +113,27 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
         setInput('');
         setResults([]);
         setIsOpen(false);
+        inputRef.current?.focus();
     };
 
+    const showDropdown = Boolean(isOpen && input.trim());
+
     return (
-        <div ref={containerRef} className={`relative ${className}`}>
+        <div ref={containerRef} role="search" className={`relative ${className}`}>
             {/* Input contenedor */}
-            <div className="flex items-center gap-2 bg-zinc-900/90 hover:bg-zinc-800 text-white border border-zinc-700/80 rounded-xl px-3 py-1.5 focus-within:border-[#829821] focus-within:ring-1 focus-within:ring-[#829821] transition-all">
-                <FaSearch className="text-[#829821] text-xs shrink-0" />
+            <div className="group flex items-center gap-2 bg-elevated text-ink-primary border border-border-strong hover:border-ink-muted rounded-xl px-3 min-h-[44px] lg:min-h-[36px] focus-within:bg-surface focus-within:border-brand-solid focus-within:ring-2 focus-within:ring-focus transition-colors">
+                <FiSearch
+                    size={14}
+                    aria-hidden="true"
+                    className="text-ink-muted group-focus-within:text-brand-text shrink-0 transition-colors"
+                />
                 <input
-                    type="text"
-                    className="bg-transparent text-xs sm:text-sm text-zinc-100 placeholder-zinc-400 focus:outline-none w-full"
+                    ref={inputRef}
+                    type="search"
+                    aria-label="Buscar proyectos, preguntas y empresas"
+                    aria-expanded={showDropdown}
+                    aria-controls={showDropdown ? resultsId : undefined}
+                    className="bg-transparent text-xs sm:text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none w-full min-w-0 [&::-webkit-search-cancel-button]:hidden"
                     placeholder="Buscar proyectos, dudas..."
                     value={input}
                     onFocus={() => {
@@ -121,31 +144,39 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                 {input && (
                     <button
                         type="button"
+                        aria-label="Limpiar búsqueda"
                         onClick={handleClear}
-                        className="text-zinc-400 hover:text-white p-0.5 text-xs transition-colors"
+                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] -mr-2 text-ink-muted hover:text-ink-primary rounded-lg text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <FaTimes />
+                        <FiX size={14} aria-hidden="true" className="shrink-0" />
                     </button>
                 )}
             </div>
 
             {/* Dropdown de resultados */}
-            {isOpen && input.trim() && (
-                <div className="absolute top-full left-0 sm:left-auto right-0 mt-2 w-full sm:w-80 bg-zinc-900 rounded-xl shadow-2xl border border-zinc-800 overflow-hidden z-50 max-h-80 overflow-y-auto">
+            {showDropdown && (
+                <div
+                    id={resultsId}
+                    role="region"
+                    aria-label="Resultados de búsqueda"
+                    aria-live="polite"
+                    className="fk-dropdown absolute top-full left-0 sm:left-auto right-0 mt-2 w-full sm:w-80 z-50 max-h-80 overflow-y-auto animate-fadeIn"
+                >
                     {results.length > 0 ? (
-                        <div className="divide-y divide-zinc-800">
+                        <div className="divide-y divide-border-subtle">
                             {results.map((result, index) => (
-                                <div key={index}>
+                                <div key={`${result.type}-${result.project_id || result.question_id || result.register_id || index}`}>
                                     {result.type === 'project' && (
                                         <Link
                                             to={`/project/${result.project_id}`}
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
+                                            className="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] hover:bg-elevated transition-colors text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-[#829821]/15 text-[#a3bd2b] border border-[#829821]/30 rounded-md shrink-0 mt-0.5">
-                                                🎨 Proyecto
+                                            <span className="fk-badge-brand !px-2 !py-0.5 !rounded-md shrink-0">
+                                                <FiFolder size={12} aria-hidden="true" />
+                                                <span>Proyecto</span>
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
+                                            <span className="text-xs font-medium text-ink-primary group-hover:text-brand-text truncate transition-colors">
                                                 {result.project_title}
                                             </span>
                                         </Link>
@@ -155,12 +186,13 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                                         <Link
                                             to={`/question/${result.question_id}`}
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
+                                            className="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] hover:bg-elevated transition-colors text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-blue-500/15 text-blue-300 border border-blue-500/30 rounded-md shrink-0 mt-0.5">
-                                                💬 Pregunta
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 bg-elevated text-status-info border border-border-subtle rounded-md shrink-0">
+                                                <FiMessageSquare size={12} aria-hidden="true" />
+                                                <span>Pregunta</span>
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
+                                            <span className="text-xs font-medium text-ink-primary group-hover:text-brand-text truncate transition-colors">
                                                 {result.question_title}
                                             </span>
                                         </Link>
@@ -174,12 +206,13 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                                                     : '/community'
                                             }
                                             onClick={handleClear}
-                                            className="flex items-start gap-2.5 p-3 hover:bg-zinc-800/70 transition-colors text-left group"
+                                            className="flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] hover:bg-elevated transition-colors text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
                                         >
-                                            <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-md shrink-0 mt-0.5">
-                                                🏢 Empresa
+                                            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 bg-elevated text-status-success border border-border-subtle rounded-md shrink-0">
+                                                <FiBriefcase size={12} aria-hidden="true" />
+                                                <span>Empresa</span>
                                             </span>
-                                            <span className="text-xs font-medium text-zinc-200 group-hover:text-zinc-50 truncate">
+                                            <span className="text-xs font-medium text-ink-primary group-hover:text-brand-text truncate transition-colors">
                                                 {result.company_name}
                                             </span>
                                         </Link>
@@ -188,7 +221,7 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
                             ))}
                         </div>
                     ) : (
-                        <div className="p-4 text-center text-xs text-zinc-400">
+                        <div className="p-4 text-center text-xs text-ink-muted">
                             No se encontraron resultados para &quot;{input}&quot;
                         </div>
                     )}
@@ -201,4 +234,3 @@ export const SearchBar = ({ className = 'w-48 sm:w-60 lg:w-72' }) => {
 SearchBar.propTypes = {
     className: PropTypes.string,
 };
-

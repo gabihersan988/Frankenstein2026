@@ -3,6 +3,13 @@ import Loading from '../../components/loading';
 import SearchForm from '../../forms/QuestionsForms/SearchQuestionForm';
 import { QuestionCard } from '../../components/QuestionsComponents/QuestionCard.jsx';
 import { Link } from 'react-router-dom';
+import {
+    FiChevronLeft,
+    FiChevronRight,
+    FiHelpCircle,
+    FiMessageSquare,
+    FiPlus,
+} from 'react-icons/fi';
 
 const QuestionsPage = () => {
     const {
@@ -14,114 +21,118 @@ const QuestionsPage = () => {
         loading,
     } = useQuestions();
 
+    const handlePageChange = (targetPage) => {
+        if (!targetPage) return;
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.set('page', String(targetPage));
+            return next;
+        });
+    };
+
     return (
         <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
             {/* Cabecera / Hero de Preguntas */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-6 border-b border-zinc-800 gap-4">
-                <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#829821]/15 border border-[#829821]/30 text-[#a3bd2b] text-xs font-semibold mb-2">
-                        <span>💬</span>
+            <header className="flex flex-col md:flex-row md:items-end justify-between pb-6 mb-6 border-b border-border-subtle gap-4">
+                <div className="min-w-0">
+                    <span className="fk-badge-brand mb-2.5">
+                        <FiMessageSquare size={13} aria-hidden="true" />
                         <span>Comunidad Técnica</span>
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-50 tracking-tight">
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-primary tracking-tight">
                         Preguntas y Discusiones
                     </h1>
-                    <p className="text-sm text-zinc-300 mt-1 max-w-xl">
+                    <p className="text-sm text-ink-secondary mt-1 max-w-xl leading-relaxed">
                         Resuelve dudas de código, debate sobre tecnologías y colabora con otros desarrolladores.
                     </p>
                 </div>
                 <Link
                     to="/questions/newquestion"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all duration-200 self-start md:self-auto shrink-0"
+                    className="fk-btn-primary self-start md:self-auto shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    <span>➕</span>
+                    <FiPlus size={16} aria-hidden="true" />
                     <span>Hacer una Pregunta</span>
                 </Link>
-            </div>
+            </header>
 
             {/* Formulario de búsqueda / filtros */}
-            <div className="mb-6">
+            <section aria-label="Filtrar preguntas" className="mb-6">
                 <SearchForm setSearchParams={setSearchParams} loading={loading} />
-            </div>
+            </section>
 
             {/* Listado de preguntas */}
             {loading && questions.length === 0 ? (
                 <div className="py-16 flex justify-center">
-                    <Loading />
+                    <Loading label="Cargando preguntas..." />
                 </div>
             ) : questions.length === 0 ? (
-                <div className="text-center py-16 bg-zinc-900 rounded-2xl border border-zinc-800 p-8 shadow-sm">
-                    <div className="w-16 h-16 bg-zinc-800/70 border border-zinc-700 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-                        💡
+                <section
+                    aria-label="Sin preguntas encontradas"
+                    className="fk-card text-center py-14 sm:py-16 px-6 sm:px-8"
+                >
+                    <div className="w-14 h-14 bg-brand-subtle border border-border-subtle text-brand-ink rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <FiHelpCircle size={26} aria-hidden="true" />
                     </div>
-                    <h3 className="text-lg font-bold text-zinc-50 mb-1">
+                    <h2 className="text-lg font-bold text-ink-primary mb-1.5">
                         No se encontraron preguntas
-                    </h3>
-                    <p className="text-sm text-zinc-400 mb-6 max-w-sm mx-auto">
+                    </h2>
+                    <p className="text-sm text-ink-secondary mb-6 max-w-sm mx-auto leading-relaxed">
                         Sé el primero en formular una duda o cambiar los filtros de búsqueda.
                     </p>
                     <Link
                         to="/questions/newquestion"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-semibold rounded-xl shadow-sm transition-all"
+                        className="fk-btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        Formular Pregunta
+                        <FiPlus size={16} aria-hidden="true" />
+                        <span>Formular Pregunta</span>
                     </Link>
-                </div>
+                </section>
             ) : (
                 <div className="space-y-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <section
+                        aria-label="Listado de preguntas"
+                        className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch"
+                    >
                         {questions.map((question) => (
                             <QuestionCard
                                 key={question.question_id}
                                 question={question}
                             />
                         ))}
-                    </div>
+                    </section>
 
                     {/* Controles de paginación */}
-                    <div className="flex items-center justify-between pt-6 border-t border-zinc-800">
+                    <nav
+                        aria-label="Paginación de preguntas"
+                        className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-border-subtle"
+                    >
                         <button
-                            onClick={() => {
-                                setSearchParams(
-                                    new URLSearchParams({
-                                        page: prevPage,
-                                    })
-                                );
-                            }}
+                            type="button"
+                            onClick={() => handlePageChange(prevPage)}
                             disabled={!prevPage}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                                prevPage
-                                    ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 shadow-sm'
-                                    : 'bg-zinc-900/50 text-zinc-600 border border-zinc-800/50 cursor-not-allowed'
-                            }`}
+                            className="fk-btn-secondary px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            <span>←</span>
+                            <FiChevronLeft size={16} aria-hidden="true" />
                             <span>Anterior</span>
                         </button>
 
-                        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full">
+                        <span
+                            aria-live="polite"
+                            className="text-xs font-semibold uppercase tracking-wider text-ink-secondary bg-surface border border-border-subtle px-3.5 py-2 rounded-full"
+                        >
                             Página {currentPage}
-                        </div>
+                        </span>
 
                         <button
-                            onClick={() => {
-                                setSearchParams(
-                                    new URLSearchParams({
-                                        page: nextPage,
-                                    })
-                                );
-                            }}
+                            type="button"
+                            onClick={() => handlePageChange(nextPage)}
                             disabled={!nextPage}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                                nextPage
-                                    ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 shadow-sm'
-                                    : 'bg-zinc-900/50 text-zinc-600 border border-zinc-800/50 cursor-not-allowed'
-                            }`}
+                            className="fk-btn-secondary px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                             <span>Siguiente</span>
-                            <span>→</span>
+                            <FiChevronRight size={16} aria-hidden="true" />
                         </button>
-                    </div>
+                    </nav>
                 </div>
             )}
         </main>

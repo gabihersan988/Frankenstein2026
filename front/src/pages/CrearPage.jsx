@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import useProjects from '../hooks/useProjects';
 import { NewProject2 } from '../components/NewProject';
 import { Link } from 'react-router-dom';
+import { FiArrowRight, FiFolderPlus } from 'react-icons/fi';
 
 export const Crear = () => {
     const { user } = useContext(AuthContext);
@@ -13,21 +14,27 @@ export const Crear = () => {
             {user ? (
                 <NewProject2 addProject={addProject} />
             ) : (
-                <main className="max-w-md mx-auto my-16 p-8 bg-white rounded-2xl border border-zinc-200 text-center shadow-sm">
-                    <span className="text-4xl block mb-3">🎨</span>
-                    <h2 className="text-xl font-bold text-zinc-900 mb-2">
-                        Publica tu nuevo proyecto
-                    </h2>
-                    <p className="text-sm text-zinc-500 mb-6">
-                        Inicia sesión para subir capturas, descripciones y compartir tus creaciones con toda la comunidad.
-                    </p>
-                    <Link
-                        to="/login"
-                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all"
-                    >
-                        <span>Iniciar Sesión</span>
-                        <span>→</span>
-                    </Link>
+                <main className="px-4 my-16">
+                    <div className="fk-card max-w-md mx-auto p-8 text-center">
+                        <FiFolderPlus
+                            size={36}
+                            aria-hidden="true"
+                            className="mx-auto mb-3 text-brand-text shrink-0"
+                        />
+                        <h2 className="text-xl font-bold text-ink-primary mb-2">
+                            Publica tu nuevo proyecto
+                        </h2>
+                        <p className="text-sm text-ink-secondary mb-6">
+                            Inicia sesión para subir capturas, descripciones y compartir tus creaciones con toda la comunidad.
+                        </p>
+                        <Link
+                            to="/login"
+                            className="fk-btn-primary"
+                        >
+                            <span>Iniciar Sesión</span>
+                            <FiArrowRight size={16} aria-hidden="true" className="shrink-0" />
+                        </Link>
+                    </div>
                 </main>
             )}
         </div>

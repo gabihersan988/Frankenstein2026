@@ -1,5 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
+import {
+    FiCheck,
+    FiMaximize2,
+    FiMinimize2,
+    FiMousePointer,
+    FiRotateCw,
+    FiScissors,
+    FiX,
+} from 'react-icons/fi';
 
 /**
  * Modal interactivo para ajustar, encuadrar, recortar y rotar imágenes de proyectos.
@@ -298,29 +307,30 @@ export const ImageAdjusterModal = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fadeIn">
-            <div className="bg-[#1f1f23] text-white rounded-2xl shadow-2xl border border-zinc-700 w-full max-w-2xl overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fadeIn">
+            <div className="fk-modal-panel w-full max-w-2xl overflow-hidden flex flex-col">
                 {/* Cabecera */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
                     <div>
-                        <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                            <span>✂️</span> Ajustar portada del proyecto
+                        <h3 className="text-lg font-bold text-ink-primary flex items-center gap-2">
+                            <FiScissors size={18} aria-hidden="true" className="shrink-0 text-brand-text" />
+                            <span>Ajustar portada del proyecto</span>
                         </h3>
-                        <p className="text-xs text-zinc-400">
+                        <p className="text-xs text-ink-secondary">
                             Arrastra para encuadrar, haz zoom o rota según tus preferencias
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-zinc-400 hover:text-white text-xl p-1.5 rounded-lg hover:bg-zinc-800 transition-colors"
+                        className="text-ink-secondary hover:text-ink-primary p-1.5 min-w-[36px] min-h-[36px] rounded-lg hover:bg-elevated transition-colors inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         aria-label="Cerrar modal"
                     >
-                        ✕
+                        <FiX size={20} aria-hidden="true" className="shrink-0" />
                     </button>
                 </div>
 
-                {/* Área de Visualización y Recorte */}
+                {/* Área de Visualización y Recorte (fondo oscuro funcional para contraste fotográfico) */}
                 <div className="relative w-full h-80 sm:h-96 bg-zinc-950 flex items-center justify-center overflow-hidden">
                     <canvas
                         ref={canvasRef}
@@ -337,49 +347,55 @@ export const ImageAdjusterModal = ({
                         }`}
                         title="Haz clic y arrastra para mover la imagen. Usa la rueda para hacer zoom."
                     />
-                    <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur text-zinc-300 text-[11px] px-2.5 py-1 rounded-md pointer-events-none border border-white/10">
-                        🖱️ Arrastra para mover • Rueda para zoom
+                    <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur text-zinc-100 text-[11px] px-2.5 py-1 rounded-md pointer-events-none border border-white/15 flex items-center gap-1.5">
+                        <FiMousePointer size={13} aria-hidden="true" className="shrink-0" />
+                        <span>Arrastra para mover • Rueda para zoom</span>
                     </div>
                 </div>
 
                 {/* Controles de Ajuste */}
-                <div className="p-5 space-y-4 bg-[#1f1f23] border-t border-zinc-800">
+                <div className="p-5 space-y-4 bg-surface border-t border-border-subtle">
                     {/* Control de Zoom */}
                     <div className="flex items-center gap-3">
-                        <span className="text-xs text-zinc-400 font-medium w-12">Zoom</span>
+                        <label htmlFor="image_zoom_range" className="text-xs text-ink-secondary font-semibold w-12">
+                            Zoom
+                        </label>
                         <button
                             type="button"
                             onClick={() => setZoom((prev) => Math.max(1, prev - 0.15))}
-                            className="w-7 h-7 flex items-center justify-center bg-zinc-800 hover:bg-zinc-700 text-white rounded text-sm font-bold"
+                            className="w-8 h-8 flex items-center justify-center bg-elevated hover:bg-canvas text-ink-primary border border-border-strong rounded-lg text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             title="Reducir zoom"
+                            aria-label="Reducir zoom"
                         >
                             -
                         </button>
                         <input
+                            id="image_zoom_range"
                             type="range"
                             min="1"
                             max="3"
                             step="0.05"
                             value={zoom}
                             onChange={(e) => setZoom(parseFloat(e.target.value))}
-                            className="flex-1 h-2 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-[#829821]"
+                            className="flex-1 h-2 bg-elevated border border-border-subtle rounded-lg appearance-none cursor-pointer accent-[var(--brand-solid)]"
                         />
                         <button
                             type="button"
                             onClick={() => setZoom((prev) => Math.min(3, prev + 0.15))}
-                            className="w-7 h-7 flex items-center justify-center bg-zinc-800 hover:bg-zinc-700 text-white rounded text-sm font-bold"
+                            className="w-8 h-8 flex items-center justify-center bg-elevated hover:bg-canvas text-ink-primary border border-border-strong rounded-lg text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             title="Aumentar zoom"
+                            aria-label="Aumentar zoom"
                         >
                             +
                         </button>
-                        <span className="text-xs text-zinc-400 w-10 text-right">
+                        <span className="text-xs text-ink-secondary font-medium w-10 text-right tabular-nums">
                             {Math.round(zoom * 100)}%
                         </span>
                     </div>
 
                     {/* Botones de acción rápida */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/60">
-                        <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle">
+                        <div className="flex flex-wrap items-center gap-2">
                             {/* Modo Cover / Contain */}
                             <button
                                 type="button"
@@ -388,31 +404,42 @@ export const ImageAdjusterModal = ({
                                         prev === 'cover' ? 'contain' : 'cover'
                                     )
                                 }
-                                className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-colors ${
+                                className={`text-xs px-3 py-1.5 min-h-[38px] rounded-lg border font-medium transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                                     fitMode === 'cover'
-                                        ? 'bg-[#829821]/20 border-[#829821] text-[#a5c229]'
-                                        : 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:bg-zinc-700'
+                                        ? 'bg-brand-tint border-brand-tint-border text-brand-text'
+                                        : 'bg-elevated border-border-strong text-ink-primary hover:bg-canvas'
                                 }`}
                                 title="Alternar entre rellenar el marco o encajar imagen completa"
                             >
-                                {fitMode === 'cover' ? '⬛ Rellenar marco' : '🔲 Ajustar entera'}
+                                {fitMode === 'cover' ? (
+                                    <>
+                                        <FiMaximize2 size={14} aria-hidden="true" className="shrink-0" />
+                                        <span>Rellenar marco</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <FiMinimize2 size={14} aria-hidden="true" className="shrink-0" />
+                                        <span>Ajustar entera</span>
+                                    </>
+                                )}
                             </button>
 
                             {/* Rotar */}
                             <button
                                 type="button"
                                 onClick={handleRotate}
-                                className="text-xs px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg border border-zinc-700 font-medium transition-colors flex items-center gap-1.5"
+                                className="text-xs px-3 py-1.5 min-h-[38px] bg-elevated hover:bg-canvas text-ink-primary rounded-lg border border-border-strong font-medium transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                 title="Girar 90 grados"
                             >
-                                <span>🔄</span> Rotar 90°
+                                <FiRotateCw size={14} aria-hidden="true" className="shrink-0" />
+                                <span>Rotar 90°</span>
                             </button>
 
                             {/* Restablecer */}
                             <button
                                 type="button"
                                 onClick={handleReset}
-                                className="text-xs px-2.5 py-1.5 text-zinc-400 hover:text-zinc-200 transition-colors"
+                                className="fk-btn-ghost text-xs px-3 py-1.5 min-h-[38px]"
                                 title="Restablecer encuadre original"
                             >
                                 Restablecer
@@ -424,16 +451,17 @@ export const ImageAdjusterModal = ({
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 rounded-lg transition-colors"
+                                className="fk-btn-secondary px-4 py-2 min-h-[40px] text-xs"
                             >
                                 Cancelar
                             </button>
                             <button
                                 type="button"
                                 onClick={handleApply}
-                                className="px-5 py-2 text-xs font-bold text-white bg-[#829821] hover:bg-[#a1bc28] rounded-lg shadow-md transition-colors flex items-center gap-1.5"
+                                className="fk-btn-primary px-5 py-2 min-h-[40px] text-xs"
                             >
-                                <span>✓</span> Aplicar ajuste
+                                <FiCheck size={14} aria-hidden="true" className="shrink-0" />
+                                <span>Aplicar ajuste</span>
                             </button>
                         </div>
                     </div>

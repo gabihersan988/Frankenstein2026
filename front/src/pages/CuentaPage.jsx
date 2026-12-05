@@ -10,6 +10,15 @@ import { ConversationsView } from '../components/Messages/ConversationsView';
 import useProjects from '../hooks/useProjects';
 import useQuestions from '../hooks/QuestionsHook/useQuestions';
 import Loading from '../components/loading';
+import {
+    FiAlertTriangle,
+    FiFolder,
+    FiHelpCircle,
+    FiMail,
+    FiMessageSquare,
+    FiPlus,
+    FiUsers,
+} from 'react-icons/fi';
 
 export const CuentaPage = () => {
     const { id } = useParams();
@@ -31,33 +40,39 @@ export const CuentaPage = () => {
     if (profileError) {
         const isOwnProfile = user && Number(user.register_id) === Number(id);
         return (
-            <div className="max-w-md mx-auto my-16 p-8 bg-white rounded-2xl border border-zinc-200 text-center shadow-sm">
-                <span className="text-4xl block mb-2">⚠️</span>
-                <h2 className="text-lg font-bold text-zinc-900 mb-1">
-                    {isOwnProfile ? 'Aún no tienes perfil' : 'Perfil no encontrado'}
-                </h2>
-                <p className="text-sm text-zinc-500 mb-6">
-                    {isOwnProfile
-                        ? 'Completa tu perfil para empezar a publicar proyectos y conectar con la comunidad.'
-                        : profileError}
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                    {isOwnProfile && (
+            <main className="px-4 my-16">
+                <div className="fk-card max-w-md mx-auto p-8 text-center">
+                    <FiAlertTriangle
+                        size={36}
+                        aria-hidden="true"
+                        className="mx-auto mb-2 text-status-warning shrink-0"
+                    />
+                    <h2 className="text-lg font-bold text-ink-primary mb-1">
+                        {isOwnProfile ? 'Aún no tienes perfil' : 'Perfil no encontrado'}
+                    </h2>
+                    <p className="text-sm text-ink-secondary mb-6">
+                        {isOwnProfile
+                            ? 'Completa tu perfil para empezar a publicar proyectos y conectar con la comunidad.'
+                            : profileError}
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        {isOwnProfile && (
+                            <Link
+                                to="/newprofile"
+                                className="fk-btn-primary"
+                            >
+                                Crear mi perfil
+                            </Link>
+                        )}
                         <Link
-                            to="/newprofile"
-                            className="inline-flex px-5 py-2.5 bg-[#829821] text-white rounded-xl text-sm font-medium hover:bg-[#72851d] transition-colors"
+                            to="/"
+                            className="fk-btn-secondary"
                         >
-                            Crear mi perfil
+                            Volver al Inicio
                         </Link>
-                    )}
-                    <Link
-                        to="/"
-                        className="inline-flex px-5 py-2.5 bg-zinc-900 text-white rounded-xl text-sm font-medium hover:bg-zinc-800 transition-colors"
-                    >
-                        Volver al Inicio
-                    </Link>
+                    </div>
                 </div>
-            </div>
+            </main>
         );
     }
 
@@ -80,63 +95,75 @@ export const CuentaPage = () => {
             <Profile profile={profile} updateProfile={updateProfile} />
 
             {/* Pestañas de contenido del usuario */}
-            <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-800 mb-6 overflow-x-auto">
+            <div
+                role="tablist"
+                aria-label="Secciones de la cuenta"
+                className="flex items-center gap-2 sm:gap-3 border-b border-border-subtle mb-6 overflow-x-auto"
+            >
                 <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'projects'}
                     onClick={() => setActiveTab('projects')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
+                    className={`pb-3 px-2 min-h-[44px] text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-t-lg ${
                         activeTab === 'projects'
-                            ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                            ? 'border-brand-solid text-brand-text'
+                            : 'border-transparent text-ink-secondary hover:text-ink-primary'
                     }`}
                 >
-                    <span>🎨</span>
+                    <FiFolder size={16} aria-hidden="true" className="shrink-0" />
                     <span>Proyectos</span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-elevated border border-border-subtle text-ink-secondary">
                         {userProjects.length}
                     </span>
                 </button>
 
                 <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'questions'}
                     onClick={() => setActiveTab('questions')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
+                    className={`pb-3 px-2 min-h-[44px] text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-t-lg ${
                         activeTab === 'questions'
-                            ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                            ? 'border-brand-solid text-brand-text'
+                            : 'border-transparent text-ink-secondary hover:text-ink-primary'
                     }`}
                 >
-                    <span>💬</span>
+                    <FiMessageSquare size={16} aria-hidden="true" className="shrink-0" />
                     <span>Preguntas</span>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-elevated border border-border-subtle text-ink-secondary">
                         {userQuestions.length}
                     </span>
                 </button>
 
                 <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'connections'}
                     onClick={() => setActiveTab('connections')}
-                    className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
+                    className={`pb-3 px-2 min-h-[44px] text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-t-lg ${
                         activeTab === 'connections'
-                            ? 'border-[#829821] text-[#829821]'
-                            : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                            ? 'border-brand-solid text-brand-text'
+                            : 'border-transparent text-ink-secondary hover:text-ink-primary'
                     }`}
                 >
-                    <span>👥</span>
+                    <FiUsers size={16} aria-hidden="true" className="shrink-0" />
                     <span>Conexiones</span>
                 </button>
 
                 {isOwner && (
                     <button
                         type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'messages'}
                         onClick={() => setActiveTab('messages')}
-                        className={`pb-3 px-2 text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 ${
+                        className={`pb-3 px-2 min-h-[44px] text-sm font-bold flex items-center gap-1.5 sm:gap-2 border-b-2 transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-t-lg ${
                             activeTab === 'messages'
-                                ? 'border-[#829821] text-[#829821]'
-                                : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                                ? 'border-brand-solid text-brand-text'
+                                : 'border-transparent text-ink-secondary hover:text-ink-primary'
                         }`}
                     >
-                        <span>✉️</span>
+                        <FiMail size={16} aria-hidden="true" className="shrink-0" />
                         <span>Chat</span>
                     </button>
                 )}
@@ -150,14 +177,14 @@ export const CuentaPage = () => {
                             <Loading />
                         </div>
                     ) : userProjects.length === 0 ? (
-                        <div className="text-center py-16 bg-white rounded-2xl border border-zinc-200/80 p-8 shadow-sm">
-                            <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-                                🎨
+                        <div className="fk-card text-center py-16 p-8">
+                            <div className="w-16 h-16 bg-elevated border border-border-subtle rounded-full flex items-center justify-center mx-auto mb-4 text-ink-muted">
+                                <FiFolder size={28} aria-hidden="true" className="shrink-0" />
                             </div>
-                            <h3 className="text-lg font-semibold text-zinc-900 mb-1">
+                            <h3 className="text-lg font-semibold text-ink-primary mb-1">
                                 Sin proyectos publicados todavía
                             </h3>
-                            <p className="text-sm text-zinc-500 mb-6 max-w-sm mx-auto">
+                            <p className="text-sm text-ink-secondary mb-6 max-w-sm mx-auto">
                                 {isOwner
                                     ? 'Aún no has compartido ningún proyecto con la comunidad. ¡Sube tu primera creación!'
                                     : 'Este usuario aún no ha publicado ningún proyecto en su portafolio.'}
@@ -165,9 +192,9 @@ export const CuentaPage = () => {
                             {isOwner && (
                                 <Link
                                     to="/crear"
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all"
+                                    className="fk-btn-primary"
                                 >
-                                    <span>➕</span>
+                                    <FiPlus size={16} aria-hidden="true" className="shrink-0" />
                                     <span>Publicar Proyecto</span>
                                 </Link>
                             )}
@@ -194,14 +221,14 @@ export const CuentaPage = () => {
                             <Loading />
                         </div>
                     ) : userQuestions.length === 0 ? (
-                        <div className="text-center py-16 bg-white rounded-2xl border border-zinc-200/80 p-8 shadow-sm">
-                            <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-                                💡
+                        <div className="fk-card text-center py-16 p-8">
+                            <div className="w-16 h-16 bg-elevated border border-border-subtle rounded-full flex items-center justify-center mx-auto mb-4 text-ink-muted">
+                                <FiHelpCircle size={28} aria-hidden="true" className="shrink-0" />
                             </div>
-                            <h3 className="text-lg font-semibold text-zinc-900 mb-1">
+                            <h3 className="text-lg font-semibold text-ink-primary mb-1">
                                 Sin preguntas formuladas
                             </h3>
-                            <p className="text-sm text-zinc-500 mb-6 max-w-sm mx-auto">
+                            <p className="text-sm text-ink-secondary mb-6 max-w-sm mx-auto">
                                 {isOwner
                                     ? '¿Tienes alguna duda sobre código o arquitectura? Pregúntale a la comunidad.'
                                     : 'Este usuario no tiene preguntas activas.'}
@@ -209,9 +236,9 @@ export const CuentaPage = () => {
                             {isOwner && (
                                 <Link
                                     to="/questions/newquestion"
-                                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all"
+                                    className="fk-btn-primary"
                                 >
-                                    <span>➕</span>
+                                    <FiPlus size={16} aria-hidden="true" className="shrink-0" />
                                     <span>Formular Pregunta</span>
                                 </Link>
                             )}

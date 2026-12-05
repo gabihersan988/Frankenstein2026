@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { registerSchema } from '../../schemas/registerSchema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AiOutlineEye, AiOutlineEyeInvisible } from 'react-icons/ai';
+import { FiAlertCircle, FiEye, FiEyeOff, FiLoader } from 'react-icons/fi';
 
 export const RegisterPage = () => {
     const navigate = useNavigate();
@@ -17,7 +17,7 @@ export const RegisterPage = () => {
     const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
 
-    const { errors, isValid } = formState;
+    const { errors, isValid, isSubmitting } = formState;
 
     const onSubmit = async (data) => {
         setError('');
@@ -37,8 +37,8 @@ export const RegisterPage = () => {
     };
 
     return (
-        <main className="flex-grow flex items-center justify-center px-4 py-12">
-            <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+        <main className="flex-grow flex items-center justify-center px-4 py-12 w-full">
+            <div className="fk-card w-full max-w-md p-6 sm:p-8">
                 <div className="text-center mb-6">
                     <img
                         loading="lazy"
@@ -46,10 +46,10 @@ export const RegisterPage = () => {
                         className="mx-auto mb-3 w-16 h-16 object-contain"
                         alt="Frankenstein Logo"
                     />
-                    <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+                    <h1 className="text-2xl font-bold text-ink-primary tracking-tight">
                         Crea tu cuenta en Frankenstein
                     </h1>
-                    <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+                    <p className="text-xs sm:text-sm text-ink-secondary mt-1">
                         Únete a la comunidad de desarrolladores y creativos.
                     </p>
                 </div>
@@ -59,84 +59,115 @@ export const RegisterPage = () => {
                     onSubmit={handleSubmit(onSubmit)}
                     className="space-y-4"
                 >
-                            <div>
-                                <label htmlFor="email" className="block text-sm font-semibold text-zinc-800 mb-1">
-                                    Correo electrónico
-                                </label>
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    placeholder="tu@email.com"
-                                    className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
-                                    {...register('email')}
-                                />
-                                {errors.email && (
-                                    <p className="text-xs text-rose-500 mt-1">
-                                        {errors.email?.message}
-                                    </p>
-                                )}
-                            </div>
-
-                            <div>
-                                <label htmlFor="register_password" className="block text-sm font-semibold text-zinc-800 mb-1">
-                                    Contraseña
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type={showPassword ? 'text' : 'password'}
-                                        id="register_password"
-                                        name="register_password"
-                                        placeholder="Mínimo 8 caracteres"
-                                        className="w-full px-4 py-2.5 pr-10 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
-                                        {...register('register_password')}
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className="absolute top-1/2 right-3 transform -translate-y-1/2 text-zinc-400 hover:text-zinc-600 focus:outline-none text-base"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                    >
-                                        {showPassword ? (
-                                            <AiOutlineEye className="text-[#829821]" />
-                                        ) : (
-                                            <AiOutlineEyeInvisible />
-                                        )}
-                                    </button>
-                                </div>
-                                {errors.register_password && (
-                                    <p className="text-xs text-rose-500 mt-1">
-                                        {errors.register_password?.message}
-                                    </p>
-                                )}
-                            </div>
-
-                            <p className="text-xs text-zinc-400 text-center leading-relaxed pt-1">
-                                Al registrarte aceptas las condiciones de uso y la política de privacidad de Frankenstein.
+                    <div>
+                        <label htmlFor="email" className="fk-label">
+                            Correo electrónico
+                        </label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            autoComplete="email"
+                            placeholder="tu@email.com"
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={errors.email ? 'register-email-error' : undefined}
+                            className={`fk-input ${
+                                errors.email ? 'border-status-danger focus:border-status-danger' : ''
+                            }`}
+                            {...register('email')}
+                        />
+                        {errors.email && (
+                            <p id="register-email-error" role="alert" className="fk-error-text">
+                                {errors.email?.message}
                             </p>
+                        )}
+                    </div>
+
+                    <div>
+                        <label htmlFor="register_password" className="fk-label">
+                            Contraseña
+                        </label>
+                        <div className="relative">
+                            <input
+                                type={showPassword ? 'text' : 'password'}
+                                id="register_password"
+                                name="register_password"
+                                autoComplete="new-password"
+                                placeholder="Mínimo 8 caracteres"
+                                aria-invalid={Boolean(errors.register_password)}
+                                aria-describedby={
+                                    errors.register_password ? 'register-password-error' : undefined
+                                }
+                                className={`fk-input pr-12 ${
+                                    errors.register_password
+                                        ? 'border-status-danger focus:border-status-danger'
+                                        : ''
+                                }`}
+                                {...register('register_password')}
+                            />
 
                             <button
-                                disabled={!isValid}
-                                type="submit"
-                                className="w-full py-3 px-4 bg-[#829821] hover:bg-[#72851d] disabled:opacity-50 text-white font-medium rounded-xl shadow-sm transition-all duration-200 text-sm"
+                                type="button"
+                                aria-label={
+                                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                                }
+                                aria-pressed={showPassword}
+                                className="absolute inset-y-0 right-0 w-11 min-h-[44px] flex items-center justify-center text-ink-secondary hover:text-ink-primary rounded-r-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                                onClick={() => setShowPassword((prev) => !prev)}
                             >
-                                Crear mi cuenta
+                                {showPassword ? (
+                                    <FiEye size={17} className="text-brand-text" aria-hidden="true" />
+                                ) : (
+                                    <FiEyeOff size={17} aria-hidden="true" />
+                                )}
                             </button>
-
-                            {error && (
-                                <p className="text-rose-500 text-xs mt-2 text-center">{error}</p>
-                            )}
-                        </form>
-
-                    <div className="text-center pt-5 mt-5 border-t border-zinc-100 text-xs sm:text-sm text-zinc-600">
-                        ¿Ya tienes una cuenta?{' '}
-                        <Link
-                            to="/login"
-                            className="font-semibold text-[#829821] hover:underline"
-                        >
-                            Inicia sesión
-                        </Link>
+                        </div>
+                        {errors.register_password && (
+                            <p id="register-password-error" role="alert" className="fk-error-text">
+                                {errors.register_password?.message}
+                            </p>
+                        )}
                     </div>
+
+                    <p className="text-xs text-ink-muted text-center leading-relaxed pt-1">
+                        Al registrarte aceptas las condiciones de uso y la política de privacidad de Frankenstein.
+                    </p>
+
+                    <button
+                        disabled={!isValid || isSubmitting}
+                        type="submit"
+                        className="fk-btn-primary w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                        {isSubmitting ? (
+                            <>
+                                <FiLoader size={16} className="animate-spin" aria-hidden="true" />
+                                <span>Creando cuenta...</span>
+                            </>
+                        ) : (
+                            <span>Crear mi cuenta</span>
+                        )}
+                    </button>
+
+                    {error && (
+                        <div
+                            role="alert"
+                            className="flex items-center justify-center gap-2 p-3 rounded-xl bg-status-danger/10 border border-status-danger/30 text-status-danger text-xs font-medium mt-2"
+                        >
+                            <FiAlertCircle size={15} aria-hidden="true" className="shrink-0" />
+                            <span>{error}</span>
+                        </div>
+                    )}
+                </form>
+
+                <div className="text-center pt-4 mt-5 border-t border-border-subtle text-xs sm:text-sm text-ink-secondary">
+                    ¿Ya tienes una cuenta?{' '}
+                    <Link
+                        to="/login"
+                        className="inline-flex items-center min-h-[44px] font-semibold text-brand-text hover:underline rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    >
+                        Inicia sesión
+                    </Link>
+                </div>
             </div>
         </main>
     );

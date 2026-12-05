@@ -1,6 +1,8 @@
 import PropType from 'prop-types';
 import moment from 'moment';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiArrowLeft, FiTag } from 'react-icons/fi';
 
 const QuestionDetailsInfo = ({
     question_title,
@@ -11,55 +13,63 @@ const QuestionDetailsInfo = ({
     author_name,
     author_avatar,
 }) => {
+    const [avatarError, setAvatarError] = useState(false);
+    const hasAvatar = Boolean(author_avatar) && !avatarError;
+
     return (
-        <article className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
+        <article className="fk-card p-5 sm:p-8 min-w-0">
             {/* Botón de retroceso y metadatos */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-zinc-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-border-subtle min-w-0">
                 <Link
                     to="/questions"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-zinc-900 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-0 -my-2 lg:my-0 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink-primary active:text-ink-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                    <span>←</span>
+                    <FiArrowLeft size={14} aria-hidden="true" />
                     <span>Volver al listado de preguntas</span>
                 </Link>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                     {question_technology && (
-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#829821]/15 text-[#6c7f1a] border border-[#829821]/20">
-                            #{question_technology}
+                        <span className="fk-badge-neutral truncate max-w-full">
+                            <FiTag size={11} aria-hidden="true" className="shrink-0" />
+                            <span className="truncate">{question_technology}</span>
                         </span>
                     )}
-                    <time className="text-xs text-zinc-400">
+                    <time dateTime={created_at} className="text-xs text-ink-muted shrink-0">
                         {moment(created_at).format('DD/MM/YYYY [a las] HH:mm')}
                     </time>
                 </div>
             </div>
 
             {/* Título de la consulta */}
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight mb-3">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-primary tracking-tight mb-3 break-words">
                 {question_title}
             </h1>
 
             {/* Autor de la consulta */}
             {author_name && (
-                <div className="flex items-center gap-2.5 mb-5">
+                <div className="flex items-center gap-2.5 mb-5 min-w-0">
                     <Link
                         to={user_id ? `/profilepublic/${user_id}` : '/community'}
-                        className="inline-flex items-center gap-2 group"
+                        className="inline-flex items-center gap-2 min-h-[44px] lg:min-h-0 -my-1.5 lg:my-0 group min-w-0 max-w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        {author_avatar ? (
+                        {hasAvatar ? (
                             <img
                                 loading="lazy"
                                 src={`${import.meta.env.VITE_BASE_URL}/uploads/${author_avatar}`}
                                 alt={author_name}
-                                className="w-7 h-7 rounded-full object-cover border border-zinc-200"
+                                onError={() => setAvatarError(true)}
+                                className="w-7 h-7 rounded-full object-cover border border-border-subtle shrink-0"
                             />
                         ) : (
-                            <div className="w-7 h-7 rounded-full bg-[#829821]/15 text-[#6c7f1a] font-bold flex items-center justify-center text-xs border border-[#829821]/20">
-                                {author_name[0]?.toUpperCase() || '👤'}
+                            <div
+                                aria-hidden="true"
+                                className="w-7 h-7 rounded-full bg-elevated text-ink-primary font-bold flex items-center justify-center text-xs uppercase border border-border-subtle shrink-0"
+                            >
+                                {author_name[0] || 'U'}
                             </div>
                         )}
-                        <span className="text-xs sm:text-sm font-semibold text-zinc-700 group-hover:text-[#829821] transition-colors">
+                        <span className="text-xs sm:text-sm font-semibold text-ink-secondary group-hover:text-brand-text group-active:text-brand-text transition-colors truncate">
                             Preguntado por {author_name}
                         </span>
                     </Link>
@@ -67,7 +77,7 @@ const QuestionDetailsInfo = ({
             )}
 
             {/* Descripción detallada */}
-            <div className="text-zinc-700 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-zinc-50/70 rounded-xl p-5 border border-zinc-100">
+            <div className="text-ink-secondary text-sm sm:text-base leading-relaxed whitespace-pre-line break-words bg-elevated rounded-xl p-4 sm:p-5 border border-border-subtle min-w-0">
                 {question_description}
             </div>
         </article>

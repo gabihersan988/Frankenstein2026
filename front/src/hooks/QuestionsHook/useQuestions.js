@@ -23,10 +23,20 @@ const useQuestions = () => {
             try {
                 setLoading(true);
 
-                const {questions, prevPage, nextPage, currentPage}= await selectAllQuestionsService(searchParams);
+                const data = await selectAllQuestionsService(searchParams);
 
-                setQuestions(questions);
-                
+                if (!data || typeof data !== 'object' || !Array.isArray(data.questions)) {
+                    throw new Error('No se pudieron cargar las preguntas');
+                }
+
+                const {
+                    questions: fetchedQuestions,
+                    prevPage = null,
+                    nextPage = null,
+                    currentPage = null,
+                } = data;
+
+                setQuestions(fetchedQuestions);
                 setPrevPage(prevPage);
                 setNextPage(nextPage);
                 setCurrentPage(currentPage);

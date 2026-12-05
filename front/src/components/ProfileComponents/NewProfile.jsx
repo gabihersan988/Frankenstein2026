@@ -1,11 +1,19 @@
 import { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { insertProfileService } from '../../services/profileServices';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import profileSchema from '../../../schemas/profileSchema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
+import {
+    FiBookOpen,
+    FiBriefcase,
+    FiCamera,
+    FiStar,
+    FiUser,
+    FiUserCheck,
+} from 'react-icons/fi';
 
 export const NewProfile = () => {
     const { token, user, setUser } = useContext(AuthContext);
@@ -74,21 +82,25 @@ export const NewProfile = () => {
 
     return (
         <main className="flex-grow max-w-2xl mx-auto px-4 py-8 w-full">
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 sm:p-8 shadow-sm">
-                <div className="text-center mb-6 pb-4 border-b border-zinc-100">
-                    <span className="text-4xl block mb-2">🎉</span>
-                    <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+            <div className="fk-card p-6 sm:p-8">
+                <div className="text-center mb-6 pb-4 border-b border-border-subtle">
+                    <FiUserCheck
+                        size={36}
+                        aria-hidden="true"
+                        className="mx-auto mb-2 text-brand-text shrink-0"
+                    />
+                    <h1 className="text-2xl font-bold text-ink-primary tracking-tight">
                         Crea tu Perfil Profesional
                     </h1>
-                    <p className="text-sm text-zinc-500 mt-1 max-w-md mx-auto">
+                    <p className="text-sm text-ink-secondary mt-1 max-w-md mx-auto">
                         Preséntate ante la comunidad para colaborar en proyectos y participar en los debates.
                     </p>
                 </div>
 
                 <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                     {/* Foto de perfil */}
-                    <div className="flex flex-col items-center justify-center p-4 bg-zinc-50 rounded-2xl border border-zinc-200/60">
-                        <div className="relative h-28 w-28 rounded-full bg-zinc-200 overflow-hidden border-4 border-white shadow-md mb-3">
+                    <div className="fk-surface flex flex-col items-center justify-center p-4">
+                        <div className="relative h-28 w-28 rounded-full bg-surface overflow-hidden border-4 border-brand-solid shadow-md mb-3">
                             {preview ? (
                                 <img
                                     src={preview}
@@ -96,17 +108,17 @@ export const NewProfile = () => {
                                     className="rounded-full object-cover h-full w-full"
                                 />
                             ) : (
-                                <div className="flex items-center justify-center h-full w-full text-4xl text-zinc-400">
-                                    👤
+                                <div className="flex items-center justify-center h-full w-full text-ink-muted">
+                                    <FiUser size={36} aria-hidden="true" className="shrink-0" />
                                 </div>
                             )}
                         </div>
 
                         <label
                             htmlFor="avatar"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-semibold rounded-xl border border-zinc-200 cursor-pointer shadow-sm transition-all"
+                            className="fk-btn-secondary px-4 py-2 min-h-[40px] text-xs cursor-pointer"
                         >
-                            <span>📷</span>
+                            <FiCamera size={14} aria-hidden="true" className="shrink-0" />
                             <span>{image ? 'Cambiar foto elegida' : 'Subir foto de avatar'}</span>
                             <input
                                 type="file"
@@ -121,7 +133,7 @@ export const NewProfile = () => {
                             <button
                                 type="button"
                                 onClick={() => setImage(null)}
-                                className="text-xs text-red-500 hover:underline mt-1 font-medium"
+                                className="text-xs text-status-danger hover:underline mt-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded px-1"
                             >
                                 Quitar foto
                             </button>
@@ -133,7 +145,7 @@ export const NewProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_name"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Nombre *
                             </label>
@@ -141,11 +153,11 @@ export const NewProfile = () => {
                                 type="text"
                                 id="profile_name"
                                 placeholder="Tu nombre"
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                                 {...register('profile_name')}
                             />
                             {errors.profile_name && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_name?.message}
                                 </p>
                             )}
@@ -154,7 +166,7 @@ export const NewProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_lastname"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Apellidos *
                             </label>
@@ -162,11 +174,11 @@ export const NewProfile = () => {
                                 type="text"
                                 id="profile_lastname"
                                 placeholder="Tus apellidos"
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                                 {...register('profile_lastname')}
                             />
                             {errors.profile_lastname && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_lastname?.message}
                                 </p>
                             )}
@@ -178,7 +190,7 @@ export const NewProfile = () => {
                         <div>
                             <label
                                 htmlFor="profile_username"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Nickname único *
                             </label>
@@ -186,11 +198,11 @@ export const NewProfile = () => {
                                 type="text"
                                 id="profile_username"
                                 placeholder="Ej: dev_pro"
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                                 {...register('profile_username')}
                             />
                             {errors.profile_username && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.profile_username?.message}
                                 </p>
                             )}
@@ -199,7 +211,7 @@ export const NewProfile = () => {
                         <div>
                             <label
                                 htmlFor="birthdate"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Fecha de nacimiento *
                             </label>
@@ -208,11 +220,11 @@ export const NewProfile = () => {
                                 id="birthdate"
                                 min="1924-01-01"
                                 max="2021-01-01"
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                                 {...register('birthdate')}
                             />
                             {errors.birthdate && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.birthdate?.message}
                                 </p>
                             )}
@@ -223,23 +235,37 @@ export const NewProfile = () => {
                     <div>
                         <label
                             htmlFor="profile_role"
-                            className="block text-sm font-semibold text-zinc-800 mb-1"
+                            className="fk-label"
                         >
                             Tipo de Perfil *
                         </label>
                         <select
                             id="profile_role"
-                            className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                            className="fk-input"
                             {...register('profile_role')}
                             onChange={handleRoleChange}
                         >
                             <option value="">Selecciona tu rol...</option>
-                            <option value="student">🎓 Estudiante (Aprender y mostrar proyectos)</option>
-                            <option value="expert">⭐ Experto (Desarrollador profesional)</option>
-                            <option value="company">🏢 Empresa (Publicar y evaluar proyectos)</option>
+                            <option value="student">Estudiante (Aprender y mostrar proyectos)</option>
+                            <option value="expert">Experto (Desarrollador profesional)</option>
+                            <option value="company">Empresa (Publicar y evaluar proyectos)</option>
                         </select>
+                        <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-ink-secondary">
+                            <span className="inline-flex items-center gap-1">
+                                <FiBookOpen size={13} aria-hidden="true" className="shrink-0" />
+                                <span>Estudiante</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                                <FiStar size={13} aria-hidden="true" className="shrink-0" />
+                                <span>Experto</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                                <FiBriefcase size={13} aria-hidden="true" className="shrink-0" />
+                                <span>Empresa</span>
+                            </span>
+                        </div>
                         {errors.profile_role && (
-                            <p className="text-xs text-rose-500 mt-1">
+                            <p className="fk-error-text">
                                 {errors.profile_role?.message}
                             </p>
                         )}
@@ -249,7 +275,7 @@ export const NewProfile = () => {
                         <div>
                             <label
                                 htmlFor="company_name"
-                                className="block text-sm font-semibold text-zinc-800 mb-1"
+                                className="fk-label"
                             >
                                 Nombre de la Empresa *
                             </label>
@@ -257,11 +283,11 @@ export const NewProfile = () => {
                                 type="text"
                                 id="company_name"
                                 placeholder="Ej: Tech Solutions SL"
-                                className="w-full px-4 py-2.5 bg-zinc-50 hover:bg-white focus:bg-white rounded-xl border border-zinc-200 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#829821] focus:border-transparent transition-all"
+                                className="fk-input"
                                 {...register('company_name')}
                             />
                             {errors.company_name && (
-                                <p className="text-xs text-rose-500 mt-1">
+                                <p className="fk-error-text">
                                     {errors.company_name?.message}
                                 </p>
                             )}
@@ -273,14 +299,14 @@ export const NewProfile = () => {
                         <button
                             type="submit"
                             disabled={!isValid || sending}
-                            className="w-full py-3 px-4 bg-[#829821] hover:bg-[#72851d] text-white font-medium rounded-xl shadow-sm transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="fk-btn-primary w-full"
                         >
                             {sending ? 'Creando perfil...' : 'Completar y Guardar Perfil'}
                         </button>
                     </div>
 
                     {error && (
-                        <p className="text-rose-500 text-center text-sm mt-2">{error}</p>
+                        <p className="fk-error-text text-center mt-2">{error}</p>
                     )}
                 </form>
             </div>

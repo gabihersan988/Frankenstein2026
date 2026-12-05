@@ -3,52 +3,261 @@
 @tailwind utilities;
 
 @layer base {
-    html,
-    body {
-        @apply font-myFontFamily bg-zinc-950 text-zinc-50 antialiased;
+    :root {
+        --bg-canvas: #f6f7f5;
+        --bg-surface: #ffffff;
+        --bg-elevated: #eef0ec;
+        --border-subtle: #dfe3dc;
+        --border-strong: #757d73;
+        --text-primary: #111814;
+        --text-secondary: #4b554e;
+        --text-muted: #5c665f;
+        --brand-mark: #829821;
+        --brand-solid: #4e5e10;
+        --brand-solid-hover: #3f4d0c;
+        --brand-on-solid: #ffffff;
+        --brand-text: #4e5e10;
+        --brand-tint: rgba(130, 152, 33, 0.12);
+        --brand-tint-border: rgba(78, 94, 16, 0.25);
+        --focus-ring: #3f4d0c;
+        --disabled-bg: #e4e7e2;
+        --disabled-text: #68706a;
+        --status-success: #047857;
+        --status-warning: #b45309;
+        --status-danger: #be123c;
+        --status-info: #1d4ed8;
+        color-scheme: light;
+    }
+
+    .dark {
+        --bg-canvas: #0b0d0e;
+        --bg-surface: #131619;
+        --bg-elevated: #1b2024;
+        --border-subtle: #262c32;
+        --border-strong: #63707d;
+        --text-primary: #f4f4f5;
+        --text-secondary: #a1a1aa;
+        --text-muted: #8b949e;
+        --brand-mark: #829821;
+        --brand-solid: #8ea825;
+        --brand-solid-hover: #9eb82e;
+        --brand-on-solid: #0c1005;
+        --brand-text: #a6c436;
+        --brand-tint: rgba(130, 152, 33, 0.14);
+        --brand-tint-border: rgba(130, 152, 33, 0.32);
+        --focus-ring: #a6c436;
+        --disabled-bg: #1f2428;
+        --disabled-text: #7d8590;
+        --status-success: #34d399;
+        --status-warning: #fbbf24;
+        --status-danger: #fb7185;
+        --status-info: #60a5fa;
         color-scheme: dark;
     }
 
+    html,
+    body {
+        font-family: 'Nunito', sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
     h1 {
-        @apply text-2xl sm:text-3xl font-extrabold text-zinc-50 tracking-tight leading-tight;
+        @apply text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight;
+        color: var(--text-primary);
     }
 
     h2 {
-        @apply text-xl sm:text-2xl font-bold text-zinc-50 tracking-tight leading-snug;
+        @apply text-xl sm:text-2xl font-bold tracking-tight leading-snug;
+        color: var(--text-primary);
     }
 
     h3 {
-        @apply text-base sm:text-lg font-bold text-zinc-50 leading-snug;
+        @apply text-base sm:text-lg font-bold leading-snug;
+        color: var(--text-primary);
     }
 
     h4 {
-        @apply text-sm font-bold text-zinc-50 leading-snug;
+        @apply text-sm font-bold leading-snug;
+        color: var(--text-primary);
     }
 
     p {
-        @apply text-zinc-300 leading-relaxed;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }
 
 @layer components {
     .fk-card {
-        @apply bg-zinc-900 border border-zinc-800 rounded-2xl shadow-sm;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        @apply rounded-2xl shadow-sm;
     }
 
     .fk-surface {
-        @apply bg-zinc-800/70 border border-zinc-700 rounded-xl;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        @apply rounded-xl;
     }
 
     .fk-input {
-        @apply w-full px-4 py-2.5 bg-zinc-800/70 border border-zinc-700 rounded-xl text-sm text-zinc-50 placeholder-zinc-400 focus:bg-zinc-900 focus:outline-none focus:border-[#829821] focus:ring-1 focus:ring-[#829821] transition-all;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+        @apply w-full px-4 py-2.5 rounded-xl text-sm min-h-[44px] transition-colors;
+    }
+
+    .fk-input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .fk-input:focus {
+        background-color: var(--bg-surface);
+        border-color: var(--brand-solid);
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 1px;
     }
 
     .fk-btn-primary {
-        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-semibold rounded-xl text-sm shadow-sm transition-colors disabled:opacity-50;
+        background-color: var(--brand-solid);
+        color: var(--brand-on-solid);
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] font-bold rounded-xl text-sm shadow-sm transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)];
+    }
+
+    .fk-btn-primary:hover:not(:disabled) {
+        background-color: var(--brand-solid-hover);
+    }
+
+    .fk-btn-primary:disabled {
+        background-color: var(--brand-solid);
+        color: var(--brand-on-solid);
+        opacity: 0.55;
+        cursor: not-allowed;
+        @apply active:scale-100;
     }
 
     .fk-btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-zinc-800/70 hover:bg-zinc-800 text-zinc-50 border border-zinc-700 font-semibold rounded-xl text-sm transition-colors;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] font-semibold rounded-xl text-sm transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)];
+    }
+
+    .fk-btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-surface);
+    }
+
+    .fk-btn-secondary:disabled {
+        background-color: var(--disabled-bg);
+        border-color: var(--border-subtle);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+        @apply active:scale-100;
+    }
+
+    .fk-btn-ghost {
+        background-color: transparent;
+        color: var(--text-secondary);
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[44px] font-semibold rounded-xl text-sm transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)];
+    }
+
+    .fk-btn-ghost:hover:not(:disabled) {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+    }
+
+    .fk-btn-ghost:disabled {
+        color: var(--disabled-text);
+        cursor: not-allowed;
+        @apply active:scale-100;
+    }
+
+    .fk-btn-danger {
+        background-color: var(--status-danger);
+        color: #ffffff;
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] font-bold rounded-xl text-sm shadow-sm transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)];
+    }
+
+    .dark .fk-btn-danger {
+        color: var(--bg-canvas);
+    }
+
+    .fk-btn-danger:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    .fk-btn-danger:disabled {
+        background-color: var(--disabled-bg);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+        @apply active:scale-100;
+    }
+
+    .fk-card-interactive {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        @apply rounded-2xl shadow-sm transition-all duration-200;
+    }
+
+    .fk-card-interactive:hover {
+        border-color: var(--border-strong);
+        @apply shadow-md;
+    }
+
+    .fk-modal-panel {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        @apply rounded-2xl shadow-2xl;
+    }
+
+    .fk-dropdown {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        @apply rounded-2xl shadow-2xl overflow-hidden;
+    }
+
+    .fk-label {
+        color: var(--text-primary);
+        @apply block text-xs sm:text-sm font-semibold mb-1.5;
+    }
+
+    .fk-error-text {
+        color: var(--status-danger);
+        @apply text-xs font-medium mt-1;
+    }
+
+    .fk-badge {
+        @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold;
+    }
+
+    .fk-badge-brand {
+        background-color: var(--brand-tint);
+        border: 1px solid var(--brand-tint-border);
+        color: var(--brand-text);
+        @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold;
+    }
+
+    .fk-badge-neutral {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold;
     }
 }
 

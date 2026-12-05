@@ -1,24 +1,29 @@
 import { Link } from 'react-router-dom';
+import { FiArrowLeft, FiCompass } from 'react-icons/fi';
 
 export const NotFoundPage = () => {
     return (
         <main className="flex-grow flex items-center justify-center px-4 py-16">
-            <div className="text-center max-w-md mx-auto bg-zinc-900 rounded-2xl border border-zinc-800 p-8 shadow-lg">
-                <span className="text-6xl block mb-4">🧪</span>
-                <span className="text-xs font-bold text-[#829821] tracking-widest uppercase">
+            <div className="fk-card text-center max-w-md w-full mx-auto p-8">
+                <FiCompass
+                    size={48}
+                    aria-hidden="true"
+                    className="mx-auto mb-4 text-brand-text shrink-0"
+                />
+                <span className="text-xs font-bold text-brand-text tracking-widest uppercase">
                     Error 404
                 </span>
-                <h1 className="text-2xl font-extrabold text-zinc-50 mt-1 mb-2">
+                <h1 className="text-2xl font-extrabold text-ink-primary mt-1 mb-2">
                     Página no encontrada
                 </h1>
-                <p className="text-sm text-zinc-400 mb-6">
+                <p className="text-sm text-ink-secondary mb-6">
                     El experimento o ruta que buscas parece haberse perdido en el laboratorio de Frankenstein.
                 </p>
                 <Link
                     to="/"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-semibold rounded-xl shadow-sm transition-all"
+                    className="fk-btn-primary"
                 >
-                    <span>←</span>
+                    <FiArrowLeft size={16} aria-hidden="true" className="shrink-0" />
                     <span>Volver a la Página Principal</span>
                 </Link>
             </div>

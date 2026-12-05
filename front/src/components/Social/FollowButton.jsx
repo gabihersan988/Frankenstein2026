@@ -1,11 +1,17 @@
-import { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
+import { FiUserPlus, FiUserCheck, FiUsers, FiUserMinus } from 'react-icons/fi';
 import { AuthContext } from '../../context/AuthContext';
 import { toggleFollowService, getFollowStatusService } from '../../services/socialService';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 
-export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChange = null, size = 'normal' }) => {
+export const FollowButton = ({
+    targetUserId,
+    initialStatus = null,
+    onStatusChange = null,
+    size = 'normal',
+}) => {
     const { user, token } = useContext(AuthContext);
     const navigate = useNavigate();
 
@@ -20,6 +26,7 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
     );
     const [loading, setLoading] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
+    const isSubmittingRef = useRef(false);
 
     const isOwnProfile = user && Number(user.register_id) === Number(targetUserId);
 
@@ -33,7 +40,7 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
                 if (isMounted) {
                     setStatus(data);
                 }
-            } catch (err) {
+            } catch {
                 // Silently ignore status fetch error
             }
         };
@@ -52,12 +59,15 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
         e.preventDefault();
         e.stopPropagation();
 
+        if (isSubmittingRef.current) return;
+
         if (!user || !token) {
             toast('Inicia sesión para seguir a otros usuarios', { icon: '🔒' });
             navigate('/login');
             return;
         }
 
+        isSubmittingRef.current = true;
         try {
             setLoading(true);
             const result = await toggleFollowService({ userId: targetUserId, token });
@@ -84,13 +94,28 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
         } catch (err) {
             toast.error(err.message || 'Error al actualizar seguimiento');
         } finally {
+            isSubmittingRef.current = false;
             setLoading(false);
         }
     };
 
     const isSmall = size === 'small';
+    const iconSize = isSmall ? 13 : 15;
+
+    const sizeClasses = isSmall
+        ? 'px-3 py-1.5 text-xs min-h-[44px] min-w-[44px]'
+        : 'px-4 py-2 text-sm min-h-[44px] min-w-[44px]';
+
+    const baseClasses =
+        'inline-flex items-center justify-center gap-1.5 font-semibold rounded-xl border transition-colors duration-200 shadow-sm select-none whitespace-nowrap active:scale-[0.98] disabled:bg-disabled-bg disabled:text-disabled-text disabled:border-border-subtle disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
     if (status.isFollowing) {
+        const followingLabel = isHovered
+            ? 'Dejar de seguir'
+            : status.isMutual
+            ? 'Amigos'
+            : 'Siguiendo';
+
         return (
             <button
                 type="button"
@@ -98,27 +123,36 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
                 disabled={loading}
-                className={`inline-flex items-center gap-1.5 font-semibold rounded-xl transition-all duration-200 shadow-sm disabled:opacity-50 ${
-                    isSmall ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
-                } ${
+                aria-pressed="true"
+                aria-busy={loading}
+                aria-label={
+                    status.isMutual
+                        ? 'Amigos mutuos, pulsar para dejar de seguir'
+                        : 'Siguiendo, pulsar para dejar de seguir'
+                }
+                className={`${baseClasses} ${sizeClasses} ${
                     isHovered
-                        ? 'bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100'
-                        : 'bg-zinc-100 border border-zinc-200 text-zinc-800 hover:bg-zinc-200'
+                        ? 'bg-rose-500/15 border-rose-500/40 text-status-danger hover:bg-rose-500/20'
+                        : 'bg-elevated border-border-strong text-ink-primary hover:bg-surface'
                 }`}
             >
                 {loading ? (
-                    <span className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    <span
+                        aria-hidden="true"
+                        className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"
+                    />
                 ) : isHovered ? (
-                    <>
-                        <span>✕</span>
-                        <span>Dejar de seguir</span>
-                    </>
+                    <FiUserMinus size={iconSize} aria-hidden="true" className="shrink-0" />
+                ) : status.isMutual ? (
+                    <FiUsers
+                        size={iconSize}
+                        aria-hidden="true"
+                        className="shrink-0 text-status-success"
+                    />
                 ) : (
-                    <>
-                        <span>{status.isMutual ? '🤝' : '✓'}</span>
-                        <span>{status.isMutual ? 'Amigos' : 'Siguiendo'}</span>
-                    </>
+                    <FiUserCheck size={iconSize} aria-hidden="true" className="shrink-0" />
                 )}
+                <span>{followingLabel}</span>
             </button>
         );
     }
@@ -128,18 +162,20 @@ export const FollowButton = ({ targetUserId, initialStatus = null, onStatusChang
             type="button"
             onClick={handleToggleFollow}
             disabled={loading}
-            className={`inline-flex items-center gap-1.5 font-semibold rounded-xl bg-[#829821] hover:bg-[#72851d] text-white shadow-sm transition-all duration-200 disabled:opacity-50 ${
-                isSmall ? 'px-3 py-1 text-xs' : 'px-4 py-2 text-sm'
-            }`}
+            aria-pressed="false"
+            aria-busy={loading}
+            aria-label={status.isFollower ? 'Seguir también a este usuario' : 'Seguir a este usuario'}
+            className={`${baseClasses} ${sizeClasses} bg-brand-solid hover:bg-brand-hover text-brand-on border-transparent`}
         >
             {loading ? (
-                <span className="inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span
+                    aria-hidden="true"
+                    className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"
+                />
             ) : (
-                <>
-                    <span>➕</span>
-                    <span>{status.isFollower ? 'Seguir también' : 'Seguir'}</span>
-                </>
+                <FiUserPlus size={iconSize} aria-hidden="true" className="shrink-0" />
             )}
+            <span>{status.isFollower ? 'Seguir también' : 'Seguir'}</span>
         </button>
     );
 };

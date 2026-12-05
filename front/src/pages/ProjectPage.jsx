@@ -1,4 +1,5 @@
 import { ErrorMessage } from '../components/ErrorMessage';
+import Loading from '../components/loading';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import useProject from '../hooks/useProject';
 import { useContext } from 'react';
@@ -6,6 +7,13 @@ import { AuthContext } from '../context/AuthContext';
 import { deleteProjectService } from '../services';
 import { toast } from 'react-hot-toast';
 import { LikeButton } from '../components/Likes/LikeButton';
+import {
+    FiArrowLeft,
+    FiEdit2,
+    FiExternalLink,
+    FiLink,
+    FiTrash2,
+} from 'react-icons/fi';
 
 export const ProjectPage = () => {
     const { id } = useParams();
@@ -15,8 +23,8 @@ export const ProjectPage = () => {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-[50vh]">
-                <p className="text-zinc-500 font-medium animate-pulse">Cargando proyecto...</p>
+            <div className="flex-grow flex items-center justify-center min-h-[50vh]">
+                <Loading label="Cargando proyecto..." />
             </div>
         );
     }
@@ -25,7 +33,13 @@ export const ProjectPage = () => {
     if (!project) return null;
 
     const handleDelete = async () => {
-        if (!window.confirm('¿Seguro que deseas eliminar este proyecto? Esta acción no se puede deshacer.')) return;
+        if (
+            !window.confirm(
+                '¿Seguro que deseas eliminar este proyecto? Esta acción no se puede deshacer.'
+            )
+        ) {
+            return;
+        }
         try {
             await deleteProjectService({ id: project.project_id, token });
             toast.success('Proyecto eliminado con éxito');
@@ -35,32 +49,34 @@ export const ProjectPage = () => {
         }
     };
 
+    const authorName =
+        project.usernameOfRegister || project.email?.split('@')[0] || 'Usuario';
+
     return (
-        <main className="flex-grow py-8 px-4 sm:px-6 lg:px-8">
+        <main className="flex-grow py-8 px-4 sm:px-6 lg:px-8 w-full">
             <div className="max-w-4xl mx-auto">
                 {/* Botón Volver */}
                 <div className="mb-6">
                     <Link
                         to="/projects"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-500 hover:text-[#829821] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-brand-text transition-colors rounded-lg py-1.5 px-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                     >
-                        <span>←</span> Volver a Proyectos
+                        <FiArrowLeft size={16} aria-hidden="true" className="shrink-0" />
+                        <span>Volver a Proyectos</span>
                     </Link>
                 </div>
 
-                <article className="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
-                    {/* //^ Contenedor de Imagen de Portada con Relación de Aspecto Segura (16:9) */}
-                    <div className="relative w-full aspect-video max-h-[500px] bg-zinc-950 flex items-center justify-center overflow-hidden border-b border-zinc-200">
+                <article className="fk-card overflow-hidden">
+                    {/* Contenedor de Imagen de Portada con Relación de Aspecto Segura (16:9) */}
+                    <div className="relative w-full aspect-video max-h-[500px] bg-elevated flex items-center justify-center overflow-hidden border-b border-border-subtle">
                         {project.project_photo ? (
                             <>
-                                {/* Fondo difuminado para rellenar marcos suavemente si la relación difiere */}
                                 <img
                                     src={`${import.meta.env.VITE_BASE_URL}/uploads/${project.project_photo}`}
                                     alt=""
                                     aria-hidden="true"
-                                    className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
+                                    className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 scale-110 pointer-events-none"
                                 />
-                                {/* Imagen principal completa sin recortes no deseados */}
                                 <img
                                     className="relative z-10 max-h-full max-w-full object-contain"
                                     src={`${import.meta.env.VITE_BASE_URL}/uploads/${project.project_photo}`}
@@ -68,37 +84,48 @@ export const ProjectPage = () => {
                                 />
                             </>
                         ) : (
-                            <div className="flex flex-col items-center justify-center p-12 text-zinc-400">
-                                <span className="text-6xl mb-2">🖼️</span>
-                                <p className="text-sm font-medium">Sin imagen de portada</p>
+                            <div className="relative w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-elevated via-surface to-elevated p-12">
+                                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(var(--brand-mark)_1px,transparent_1px)] [background-size:16px_16px]" />
+                                <img
+                                    src="/franki-icono.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="relative z-10 w-16 h-16 object-contain opacity-85 mb-3"
+                                />
+                                <p className="relative z-10 text-sm font-medium text-ink-secondary">
+                                    Proyecto sin imagen de portada
+                                </p>
                             </div>
                         )}
                     </div>
 
                     {/* Información del proyecto */}
                     <div className="p-6 sm:p-8">
-                        {/* Cabecera del Proyecto: Título + Botón de Visitar */}
-                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-zinc-100">
-                            <div className="space-y-2">
-                                <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">
+                        {/* Cabecera del Proyecto: Título + Acciones */}
+                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-border-subtle">
+                            <div className="space-y-2 min-w-0">
+                                <h1 className="text-2xl sm:text-3xl font-extrabold text-ink-primary tracking-tight break-words">
                                     {project.project_title}
                                 </h1>
-                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-600">
+                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-ink-secondary">
                                     <span>Por</span>
                                     <Link
                                         to={`/profilepublic/${project.register_id}`}
-                                        className="font-semibold text-zinc-900 hover:text-[#829821] underline decoration-[#829821]/40 hover:decoration-[#829821]"
+                                        className="font-semibold text-ink-primary hover:text-brand-text underline decoration-brand-tint-border hover:decoration-brand-solid rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                     >
-                                        {project.usernameOfRegister || project.email?.split('@')[0] || 'Usuario'}
+                                        {authorName}
                                     </Link>
-                                    <span>•</span>
-                                    <span>
-                                        {new Date(project.created_at).toLocaleDateString(undefined, {
-                                            year: 'numeric',
-                                            month: 'long',
-                                            day: 'numeric',
-                                        })}
-                                    </span>
+                                    <span aria-hidden="true">•</span>
+                                    <time>
+                                        {new Date(project.created_at).toLocaleDateString(
+                                            'es-ES',
+                                            {
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric',
+                                            }
+                                        )}
+                                    </time>
                                 </div>
                             </div>
 
@@ -118,10 +145,15 @@ export const ProjectPage = () => {
                                         }
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#829821] hover:bg-[#72851d] text-white font-bold rounded-xl shadow transition-all text-sm shrink-0"
+                                        className="fk-btn-primary"
                                     >
-                                        <span>🔗</span> Visitar Proyecto
-                                        <span className="text-xs opacity-75">↗</span>
+                                        <FiLink size={16} aria-hidden="true" className="shrink-0" />
+                                        <span>Visitar Proyecto</span>
+                                        <FiExternalLink
+                                            size={14}
+                                            aria-hidden="true"
+                                            className="shrink-0 opacity-75"
+                                        />
                                     </a>
                                 )}
                             </div>
@@ -129,29 +161,31 @@ export const ProjectPage = () => {
 
                         {/* Descripción del proyecto */}
                         <div className="py-6 space-y-3">
-                            <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
+                            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                                 Descripción
                             </h2>
-                            <div className="text-zinc-700 leading-relaxed whitespace-pre-line text-sm sm:text-base bg-zinc-50/70 p-5 rounded-xl border border-zinc-200/60">
+                            <div className="fk-surface text-ink-primary leading-relaxed whitespace-pre-line text-sm sm:text-base p-5">
                                 {project.project_description || 'Sin descripción detallada.'}
                             </div>
                         </div>
 
                         {/* Botones de acción del propietario */}
-                        {user && user.register_id === project.register_id && (
-                            <div className="flex items-center gap-3 pt-6 border-t border-zinc-100">
+                        {user && Number(user.register_id) === Number(project.register_id) && (
+                            <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-border-subtle">
                                 <Link
                                     to={`/updateproject/${project.project_id}`}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors"
+                                    className="fk-btn-secondary"
                                 >
-                                    <span>✏️</span> Editar proyecto
+                                    <FiEdit2 size={14} aria-hidden="true" className="shrink-0" />
+                                    <span>Editar proyecto</span>
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={handleDelete}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+                                    className="fk-btn-danger cursor-pointer"
                                 >
-                                    <span>🗑️</span> Eliminar
+                                    <FiTrash2 size={14} aria-hidden="true" className="shrink-0" />
+                                    <span>Eliminar</span>
                                 </button>
                             </div>
                         )}
@@ -161,4 +195,3 @@ export const ProjectPage = () => {
         </main>
     );
 };
-
