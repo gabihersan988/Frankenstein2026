@@ -1,15 +1,28 @@
 import { projectSchema } from '../../schemas/projectShema.js';
 import updateProjectModel from '../../models/projects/updateProjectModel.js';
 import { zodErrorMap } from '../../helpers/zodError.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 import selectUserByIdModel from '../../models/users/selectUserById.js';
+import { getProjectById } from '../../models/projects/getProjectById.js';
+import { generateError } from '../../helpers/generateError.js';
 const updateProjectController = async (req, res, next) => {
     try {
         const { project_id } = req.params;
+
+        const existingProject = await getProjectById(project_id);
+        if (!existingProject) {
+            throw generateError(
+                `El proyecto con id ${project_id} no existe`,
+                404
+            );
+        }
+        if (Number(req.userId) !== Number(existingProject.register_id)) {
+            throw generateError(
+                'No tienes permiso para modificar este proyecto',
+                403
+            );
+        }
+
         const {
             success,
             data: project,
@@ -22,13 +35,7 @@ const updateProjectController = async (req, res, next) => {
 
         let imageFileName;
         if (req.files && req.files.project_photo) {
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.project_photo.data);
-            image.resize(500);
-            imageFileName = `${nanoid(24)}.jpg`;
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.project_photo, { width: 500 });
         }
         const {
             project_title,

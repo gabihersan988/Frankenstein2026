@@ -1,13 +1,31 @@
 import { selectProfileIdCompanyModel } from '../../models/profile/selectProfileIdCompanyModel.js';
 import { updateCompanyActiveModel } from '../../models/profile/updateCompanyActiveModel.js';
-const { PORTFRONT } = process.env;
+import selectUserByIdModel from '../../models/users/selectUserById.js';
 import { sendEmail } from '../../helpers/sendEmail.js';
+
+const { PORTFRONT } = process.env;
+
 const updateValidateCompanyController = async (req, res, next) => {
     const { id } = req.params;
 
     try {
+        const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+        const requester = await selectUserByIdModel(req.userId);
+        if (!adminEmail || !requester || requester.email?.trim().toLowerCase() !== adminEmail) {
+            return res.status(403).send({
+                status: 'error',
+                message: 'Acceso denegado: se requieren permisos de administrador',
+            });
+        }
+
         const [company] = await selectProfileIdCompanyModel(id);
-        console.log('empresa', company);
+        if (!company) {
+            return res.status(404).send({
+                status: 'error',
+                message: 'Empresa no encontrada',
+            });
+        }
+
         const { email, company_name } = company;
         await updateCompanyActiveModel(company);
 
@@ -19,7 +37,11 @@ const updateValidateCompanyController = async (req, res, next) => {
 
         `;
 
-        await sendEmail(email, subject, content);
+        try {
+            await sendEmail(email, subject, content);
+        } catch (emailErr) {
+            console.warn('Aviso: no se pudo enviar correo de validación de empresa:', emailErr.message);
+        }
         return res.send('Empresa validada');
     } catch (error) {
         next(error);

@@ -6,7 +6,7 @@ const deleteProfileCompanyModel = async (id) => {
     console.log('delete');
     await connection.query(
         `
-    DELETE FROM profile WHERE profile.register_id = ?
+    DELETE FROM profile WHERE profile.register_id = $1
     `,
         [id]
     );

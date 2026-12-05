@@ -1,14 +1,24 @@
 import { eventSchema } from '../../schemas/eventSchema.js';
 import { updateEventModel } from '../../models/events/updateEventModel.js';
+import selectEventByModel from '../../models/events/selectEventByModel.js';
+import { getEventByIdModel } from '../../models/events/getEventByIdModel.js';
 import { zodErrorMap } from '../../helpers/zodError.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 const updateEventController = async (req, res, next) => {
     try {
         const { event_id } = req.params;
+
+        await selectEventByModel(event_id);
+        const existingEvent = await getEventByIdModel(event_id);
+
+        if (Number(existingEvent.register_id) !== Number(req.userId)) {
+            throw {
+                httpStatus: 403,
+                code: 'FORBIDDEN',
+                message: 'No tienes permiso para actualizar este evento',
+            };
+        }
+
         const { success, data: event, error } = eventSchema.safeParse(req.body);
         if (!success) {
             const errors = zodErrorMap(error.issues);
@@ -17,17 +27,7 @@ const updateEventController = async (req, res, next) => {
 
         let imageFileName;
         if (req.files && req.files.event_photo) {
-            console.log(req.files);
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            console.log(__dirname);
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            console.log(uploadsDir);
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.event_photo.data);
-            image.resize(500);
-            imageFileName = `${nanoid(24)}.jpg`;
-            console.log(imageFileName);
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.event_photo, { width: 500 });
         }
         const {
             event_title,

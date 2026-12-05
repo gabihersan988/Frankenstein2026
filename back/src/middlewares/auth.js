@@ -11,7 +11,9 @@ const authUser = (req, res, next) => {
         // Comprobamos que el token sea correcto
         let token;
         try {
-            token = jwt.verify(authorization, process.env.SECRET);
+            token = jwt.verify(authorization, process.env.SECRET, {
+                algorithms: ['HS256'],
+            });
             //console.log('token: ', token);
         } catch {
             throw generateError('token no válido', 401);

@@ -5,7 +5,7 @@ const updateCompanyActiveModel = async (company) => {
     connection = await getConnection();
     await connection.query(
         `
-    UPDATE profile SET is_company_validated = true WHERE register_id = ?
+    UPDATE profile SET is_company_validated = true WHERE register_id = $1
     `,
         [company.register_id]
     );

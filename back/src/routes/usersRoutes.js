@@ -15,6 +15,13 @@ import { getMeController } from '../controllers/users/getMeController.js';
 import { deleteRejectProfileCompanyController } from '../controllers/profile/deleteRejectProfileCompanyController.js';
 import authOptional from '../middlewares/authOptional.js';
 import {
+    loginLimiter,
+    registerLimiter,
+    forgotPasswordLimiter,
+    resetPasswordLimiter,
+    validateAccountLimiter,
+} from '../middlewares/rateLimiter.js';
+import {
     toggleFollowController,
     getFollowStatusController,
     getUserConnectionsController,
@@ -22,9 +29,9 @@ import {
 
 const router = express.Router();
 
-router.post('/register', registerNewUserController);
+router.post('/register', registerLimiter, registerNewUserController);
 
-router.post('/login', loginUserController);
+router.post('/login', loginLimiter, loginUserController);
 
 //* get info user for React Context:
 router.get('/user', authUser, getMeController);
@@ -53,13 +60,13 @@ router.get('/community', authOptional, async (req, res, next) => {
 router.get('/forgot-password', (req, res, next) => {
     res.render('forgot-password');
 });
-router.post('/forgot-password', forgotPasswordController);
+router.post('/forgot-password', forgotPasswordLimiter, forgotPasswordController);
 
 router.get('/reset-password/:id/:token', getResetPasswordController);
 
-router.post('/reset-password/:id/:token', updatePasswordController);
-router.get('/validate/:registrationCode', validateUserController);
-router.get('/admin/validate/:id', updateValidateCompanyController);
-router.delete('/admin/reject/:id', deleteRejectProfileCompanyController);
+router.post('/reset-password/:id/:token', resetPasswordLimiter, updatePasswordController);
+router.get('/validate/:registrationCode', validateAccountLimiter, validateUserController);
+router.get('/admin/validate/:id', authUser, updateValidateCompanyController);
+router.delete('/admin/reject/:id', authUser, deleteRejectProfileCompanyController);
 
 export default router;

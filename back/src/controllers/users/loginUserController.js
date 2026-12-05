@@ -54,8 +54,10 @@ async function loginUserController(req, res, next) {
         console.log('el id del user del token es: ', idForToken);
 
         // generate token
+        const expiresIn = process.env.JWT_EXPIRES_IN || '1d';
         const token = jwt.sign(payload, SECRET, {
-            expiresIn: '30d',
+            algorithm: 'HS256',
+            expiresIn,
         });
 
         // send question ----------------------------------------

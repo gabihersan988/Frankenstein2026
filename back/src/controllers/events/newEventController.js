@@ -1,11 +1,7 @@
 import { zodErrorMap } from '../../helpers/zodError.js';
 import { eventSchema } from '../../schemas/eventSchema.js';
 import { insertEventModel } from '../../models/events/insertEventModel.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 
 const newEventController = async (req, res, next) => {
     try {
@@ -17,17 +13,7 @@ const newEventController = async (req, res, next) => {
         }
         let imageFileName;
         if (req.files && req.files.event_photo) {
-            console.log(req.files);
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            console.log(__dirname);
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            console.log(uploadsDir);
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.event_photo.data);
-            image.resize(500);
-            imageFileName = `${nanoid(24)}.jpg`;
-            console.log(imageFileName);
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.event_photo, { width: 500 });
         }
 
         // validated fields

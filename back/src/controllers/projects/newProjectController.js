@@ -2,11 +2,7 @@ import { zodErrorMap } from '../../helpers/zodError.js';
 import { projectSchema } from '../../schemas/projectShema.js';
 import insertProjectModel from '../../models/projects/insertProjectModel.js';
 import selectUserByIdModel from '../../models/users/selectUserById.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 const newProjectController = async (req, res, next) => {
     try {
         const {
@@ -22,13 +18,7 @@ const newProjectController = async (req, res, next) => {
         }
         let imageFileName;
         if (req.files && req.files.project_photo) {
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.project_photo.data);
-            image.resize(500);
-            imageFileName = `${nanoid(24)}.jpg`;
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.project_photo, { width: 500 });
         }
 
         // validated fields

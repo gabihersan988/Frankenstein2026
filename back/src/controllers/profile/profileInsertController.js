@@ -1,10 +1,6 @@
 import { profileSchema } from '../../schemas/profileSchema .js';
 import { zodErrorMap } from '../../helpers/zodError.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 import { insertProfileByModel } from '../../models/profile/insertProfileByModel.js';
 
 import { getProfileByIdModel } from '../../models/profile/getProfileByIdModel.js';
@@ -21,13 +17,7 @@ const profileInsertController = async (req, res, next) => {
     try {
         let imageFileName;
         if (req.files && req.files.avatar) {
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.avatar.data);
-            image.resize(300);
-            imageFileName = `${nanoid(24)}.jpg`;
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.avatar, { width: 300 });
         }
 
         const {

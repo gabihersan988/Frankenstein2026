@@ -2,11 +2,7 @@ import { profileSchema } from '../../schemas/profileSchema .js';
 import { updateProfileModel } from '../../models/profile/updateProfileModel.js';
 import selectProfileByModel from '../../models/profile/selectProfileByModel.js';
 import { zodErrorMap } from '../../helpers/zodError.js';
-import { createPathIfNotExists } from '../../helpers/createpath.js';
-import sharp from 'sharp';
-import url from 'url';
-import path from 'node:path';
-import { nanoid } from 'nanoid';
+import { saveImageUpload } from '../../helpers/saveImageUpload.js';
 
 const updateProfileController = async (req, res, next) => {
     try {
@@ -22,13 +18,7 @@ const updateProfileController = async (req, res, next) => {
 
         let imageFileName;
         if (req.files && req.files.avatar) {
-            const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-            const uploadsDir = path.join(__dirname, '../../../uploads');
-            await createPathIfNotExists(uploadsDir);
-            const image = sharp(req.files.avatar.data);
-            image.resize(300);
-            imageFileName = `${nanoid(24)}.jpg`;
-            await image.toFile(path.join(uploadsDir, imageFileName));
+            imageFileName = await saveImageUpload(req.files.avatar, { width: 300 });
         }
 
         const {
@@ -40,13 +30,31 @@ const updateProfileController = async (req, res, next) => {
             company_name,
         } = profile;
 
+        let currentProfile = null;
+        try {
+            currentProfile = await selectProfileByModel(req.userId);
+        } catch (err) {
+            if (err?.httpStatus !== 404) {
+                throw err;
+            }
+        }
+
+        const currentRole = currentProfile?.profile_role || 'student';
+        if (profile_role !== undefined && profile_role !== currentRole) {
+            throw {
+                httpStatus: 403,
+                code: 'FORBIDDEN',
+                message: 'No tienes permiso para modificar el rol del perfil',
+            };
+        }
+
         await updateProfileModel(
             profile_name,
             profile_lastname,
             profile_username,
             birthdate,
             imageFileName,
-            profile_role,
+            currentRole,
             company_name,
             req.userId
         );
