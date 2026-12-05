@@ -5,14 +5,14 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${PGUSER:-postgres}
-      POSTGRES_PASSWORD: ${PGPASSWORD:-frankenstein123}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Define PGPASSWORD en infra/.env}
       POSTGRES_DB: ${PGDATABASE:-frankenstein}
     ports:
       - "${PGPORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${PGUSER:-postgres} -d ${PGDATABASE:-frankenstein}" ]
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-postgres} -d ${PGDATABASE:-frankenstein}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -36,16 +36,16 @@ services:
       PGHOST: db
       PGPORT: 5432
       PGUSER: ${PGUSER:-postgres}
-      PGPASSWORD: ${PGPASSWORD:-frankenstein123}
+      PGPASSWORD: ${PGPASSWORD:?Define PGPASSWORD en infra/.env}
       PGDATABASE: ${PGDATABASE:-frankenstein}
-      SECRET: ${SECRET:-frankenstein_super_secret_jwt_key_2024}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SECRET: ${SECRET:?Define SECRET en infra/.env}
+      SMTP_HOST: ${SMTP_HOST:-}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_PASS: ${SMTP_PASS:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@frankenstein.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ejemplo.com}
       ADMIN_USER: ${ADMIN_USER:-admin}
-      ADMIN_PASS: ${ADMIN_PASS:-admin1234}
+      ADMIN_PASS: ${ADMIN_PASS:-}
       PORTFRONT: ${PORTFRONT:-http://localhost:5173}
     volumes:
       - back_uploads:/app/uploads

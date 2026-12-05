@@ -19,7 +19,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0NTk4MDc0LCJleHAiOjE3MTcxOTAwNzR9.tAE6tLURJpBI2NA8SNsaTVLhxqBuUOsrgLTwY5qnkDg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -56,7 +56,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzOTg3NDExLCJleHAiOjE3MTY1Nzk0MTF9.Wu9H94sDQG9iO0r1MkbJAVxFeVzwT8fqGjp88HVK0GI"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -93,7 +93,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NzQ5Mzc2LCJleHAiOjE3MTczNDEzNzZ9.qC2wCIE4kjsJf8QSIwbdj9sWuW-ucsBDXgBPxmyyNLw"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -117,7 +117,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -142,7 +142,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NDc4Mzc4LCJleHAiOjE3MTcwNzAzNzh9.u2vmwrKJEaVRl102SOisIA4U0r4wTEQBNaTRglB7NZ4"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -173,7 +173,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0NTE1ODUwLCJleHAiOjE3MTcxMDc4NTB9.UK9Gbk_EcH12wrOHLcn2tOUiWtWqvjPovSRB-FvwgCw"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -186,7 +186,7 @@
 								},
 								{
 									"key": "profile_name",
-									"value": "Valentina",
+									"value": "Usuario",
 									"type": "text"
 								},
 								{
@@ -258,7 +258,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NjUyMDAyLCJleHAiOjE3MTcyNDQwMDJ9.20GqQWLK7pvJH83tBguYrLBo1AxlkNFHbW-NicgE-YM"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -271,7 +271,7 @@
 								},
 								{
 									"key": "profile_name",
-									"value": "Valentina",
+									"value": "Usuario",
 									"type": "text"
 								},
 								{
@@ -331,7 +331,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0NTk4MDc0LCJleHAiOjE3MTcxOTAwNzR9.tAE6tLURJpBI2NA8SNsaTVLhxqBuUOsrgLTwY5qnkDg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -373,7 +373,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NTIzMjI3LCJleHAiOjE3MTcxMTUyMjd9.HTwTmS2lYyFcqA6h6Pp9kZrG5Qpb8yfXcU_4PmFoSGI"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -410,7 +410,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzOTg3NDExLCJleHAiOjE3MTY1Nzk0MTF9.Wu9H94sDQG9iO0r1MkbJAVxFeVzwT8fqGjp88HVK0GI"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -451,7 +451,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0NjA1NTg0LCJleHAiOjE3MTcxOTc1ODR9.w1PPv7sqqXlR3gI_8xZFYQk17IB7Z5tc2mK0oGJBF9o"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -487,7 +487,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NTkwODA2LCJleHAiOjE3MTcxODI4MDZ9.GOGisjcXTrooS0zl9yYfGvXVO44mS42NE6-eNa-842s"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -524,7 +524,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzOTg3NDExLCJleHAiOjE3MTY1Nzk0MTF9.Wu9H94sDQG9iO0r1MkbJAVxFeVzwT8fqGjp88HVK0GI"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -566,7 +566,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzOTg3NDExLCJleHAiOjE3MTY1Nzk0MTF9.Wu9H94sDQG9iO0r1MkbJAVxFeVzwT8fqGjp88HVK0GI"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -607,7 +607,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NzQ5Mzc2LCJleHAiOjE3MTczNDEzNzZ9.qC2wCIE4kjsJf8QSIwbdj9sWuW-ucsBDXgBPxmyyNLw"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -656,7 +656,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -681,7 +681,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -705,7 +705,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0MzM1OTQ2LCJleHAiOjE3MTY5Mjc5NDZ9.DN3Pzrz8ioEByoCj-cpg6rbaG2UUdoX8HJGGO9Te3Os"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -734,7 +734,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0NTAxNTI2LCJleHAiOjE3MTcwOTM1MjZ9.WxwsvNkXsaMy4PB79yTKP2QWRx80aATYD5McIAg_94s"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -784,7 +784,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -815,7 +815,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -841,7 +841,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE0MzM1OTQ2LCJleHAiOjE3MTY5Mjc5NDZ9.DN3Pzrz8ioEByoCj-cpg6rbaG2UUdoX8HJGGO9Te3Os"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -870,7 +870,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0ODEzODY2LCJleHAiOjE3MTc0MDU4NjZ9.BVIJszdwdfGC9pfN63FL8auIJ-tw_abISYlYtB5sDEw"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -925,7 +925,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -950,7 +950,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiaWF0IjoxNzE0MDU4ODkwLCJleHAiOjE3MTY2NTA4OTB9.GU_QLuAtnrddUAPWCgtCcps_LfBo7McL5-sLV_IVLGg"
+								"value": "{{auth_token}}"
 							}
 						],
 						"url": {
@@ -977,7 +977,7 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiaWF0IjoxNzE0NzQ5Mzc2LCJleHAiOjE3MTczNDEzNzZ9.qC2wCIE4kjsJf8QSIwbdj9sWuW-ucsBDXgBPxmyyNLw"
+								"value": "{{auth_token}}"
 							}
 						],
 						"body": {
@@ -1005,7 +1005,7 @@
 								},
 								{
 									"key": "place",
-									"value": "Edificio Miró",
+									"value": "Edificio MirÃ³",
 									"type": "text"
 								}
 							]
@@ -1036,12 +1036,12 @@
 						"header": [
 							{
 								"key": "token",
-								"value": "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7Im5hbWUiOiJCZWEiLCJsYXN0bmFtZSI6IlbDoXpxdWV6IiwiYmlydGhkYXRlIjoiMTk4Ny0xMS0yMFQwMDowMDowMC4wMDBaIiwiZW1haWwiOiJiZWFAZ21haWwuY29tIiwidXNlcm5hbWUiOiJiZWEiLCJwYXNzd29yZCI6IjEyMzQifSwiaWF0IjoxNzEzNTM2Njk3LCJleHAiOjE3MTM2MjMwOTd9.bXeCwYvlU2Mk3YWT-byjJJN9A7FA5uabpx-ql0yD42o\""
+								"value": "\"{{auth_token}}\""
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n\n    \"email\":\"valentina@gmail.com\",\n    \"register_password\":\"1234\"\n\n    \n    \n}",
+							"raw": "{\n\n    \"email\":\"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n\n    \n    \n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1069,7 +1069,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"frankensteinhack2024@gmail.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1125,14 +1125,14 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3MTM4MjQzMTYsImV4cCI6MTcxMzkxMDcxNn0.TL40yQJCXpUupgnK5MoG826YE0uhDmpdClYc2LeL3YI",
+								"value": "{{auth_token}}",
 								"type": "text",
 								"disabled": true
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"mon2@mon.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1163,14 +1163,14 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3MTM4MjQzMTYsImV4cCI6MTcxMzkxMDcxNn0.TL40yQJCXpUupgnK5MoG826YE0uhDmpdClYc2LeL3YI",
+								"value": "{{auth_token}}",
 								"type": "text",
 								"disabled": true
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"mon2@mon.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1202,14 +1202,14 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3MTM4MjQzMTYsImV4cCI6MTcxMzkxMDcxNn0.TL40yQJCXpUupgnK5MoG826YE0uhDmpdClYc2LeL3YI",
+								"value": "{{auth_token}}",
 								"type": "text",
 								"disabled": true
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"mon2@mon.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1240,14 +1240,14 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3MTM4MjQzMTYsImV4cCI6MTcxMzkxMDcxNn0.TL40yQJCXpUupgnK5MoG826YE0uhDmpdClYc2LeL3YI",
+								"value": "{{auth_token}}",
 								"type": "text",
 								"disabled": true
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"mon2@mon.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1286,7 +1286,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\":\"valentina@gmail.com\",\n    \"register_password\":\"1234\"\n}",
+							"raw": "{\n    \"email\":\"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1317,13 +1317,13 @@
 						"header": [
 							{
 								"key": "Authorization",
-								"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3MTM4MjQzMTYsImV4cCI6MTcxMzkxMDcxNn0.TL40yQJCXpUupgnK5MoG826YE0uhDmpdClYc2LeL3YI",
+								"value": "{{auth_token}}",
 								"disabled": true
 							}
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\": \"mon1@mon.com\",\n    \"register_password\": \"1234\"\n}",
+							"raw": "{\n    \"email\": \"usuario@ejemplo.com\",\n    \"register_password\":\"{{user_password}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1356,7 +1356,7 @@
 				"header": [
 					{
 						"key": "Authorization",
-						"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzE1MDQwMTgzLCJleHAiOjE3MTc2MzIxODN9.FK9wndcRDE2BxtEeRSwaG2qwFUiSOuSUI3t_nwwAfqM"
+						"value": "{{auth_token}}"
 					}
 				],
 				"url": {

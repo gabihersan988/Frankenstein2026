@@ -80,7 +80,7 @@ const createPoolInstance = () => {
         host: PGHOST || MYSQL_HOST || 'localhost',
         port: Number(PGPORT || 5432),
         user: PGUSER || MYSQL_USER || 'postgres',
-        password: PGPASSWORD || MYSQL_PASSWORD || 'frankenstein123',
+        password: PGPASSWORD || MYSQL_PASSWORD || '',
         database: PGDATABASE || MYSQL_DATABASE || 'frankenstein',
     });
 };
