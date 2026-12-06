@@ -9,7 +9,7 @@ const deleteProjectController = async (req, res, next) => {
         if (req.userId !== project.register_id) {
             throw generateError(
                 'Estas intentando borrar un proyecto que no es tuyo',
-                401
+                403
             );
         }
         await deleteProjectById(id);

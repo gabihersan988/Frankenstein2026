@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fi';
 
 export const LoginPage = () => {
-    const { register, handleSubmit, formState } = useForm({
+    const { register, handleSubmit, setValue, formState } = useForm({
         mode: 'onTouched',
         resolver: zodResolver(loginSchema),
     });
@@ -26,6 +26,25 @@ export const LoginPage = () => {
     const { errors, isValid, isSubmitting } = formState;
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
+
+    const demoEmail = import.meta.env.VITE_DEMO_EMAIL?.trim();
+    const demoPassword = import.meta.env.VITE_DEMO_PASSWORD;
+    const hasDemoAccess = Boolean(demoEmail && demoPassword);
+
+    const handleFillDemo = () => {
+        if (!hasDemoAccess) return;
+        setError('');
+        setValue('email', demoEmail, {
+            shouldValidate: true,
+            shouldDirty: true,
+            shouldTouch: true,
+        });
+        setValue('register_password', demoPassword, {
+            shouldValidate: true,
+            shouldDirty: true,
+            shouldTouch: true,
+        });
+    };
 
     const onSubmit = async (data) => {
         setError('');
@@ -174,6 +193,21 @@ export const LoginPage = () => {
                         </div>
                     )}
                 </form>
+
+                {hasDemoAccess && (
+                    <div className="mt-5 p-3.5 rounded-xl border border-border-subtle bg-surface-2/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <p className="text-xs sm:text-sm text-ink-secondary font-medium">
+                            ¿Quieres explorar Frankenstein?
+                        </p>
+                        <button
+                            type="button"
+                            onClick={handleFillDemo}
+                            className="fk-btn-secondary text-xs sm:text-sm min-h-[44px] px-3.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        >
+                            Rellenar cuenta demo
+                        </button>
+                    </div>
+                )}
 
                 <div className="text-center pt-4 mt-5 border-t border-border-subtle text-xs sm:text-sm text-ink-secondary">
                     ¿Aún no tienes cuenta?{' '}

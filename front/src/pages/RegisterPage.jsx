@@ -5,7 +5,7 @@ import { toast } from 'react-hot-toast';
 import { registerSchema } from '../../schemas/registerSchema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FiAlertCircle, FiEye, FiEyeOff, FiLoader } from 'react-icons/fi';
+import { FiAlertCircle, FiEye, FiEyeOff, FiInfo, FiLoader } from 'react-icons/fi';
 
 export const RegisterPage = () => {
     const navigate = useNavigate();
@@ -18,6 +18,7 @@ export const RegisterPage = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const { errors, isValid, isSubmitting } = formState;
+    const hasDemoNotice = Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
 
     const onSubmit = async (data) => {
         setError('');
@@ -53,6 +54,26 @@ export const RegisterPage = () => {
                         Únete a la comunidad de desarrolladores y creativos.
                     </p>
                 </div>
+
+                {hasDemoNotice && (
+                    <div
+                        role="note"
+                        className="mb-5 p-3.5 rounded-xl border border-brand-tint-border bg-brand-tint/60 text-xs sm:text-sm text-ink-secondary flex items-start gap-2.5"
+                    >
+                        <FiInfo size={16} className="text-brand-text shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-1.5">
+                            <p className="leading-relaxed">
+                                La activación por correo no está disponible en esta demo. Te recomendamos utilizar el acceso demo.
+                            </p>
+                            <Link
+                                to="/login"
+                                className="inline-flex items-center min-h-[44px] font-semibold text-brand-text hover:underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            >
+                                Ir al inicio de sesión demo
+                            </Link>
+                        </div>
+                    </div>
+                )}
 
                 <form
                     noValidate

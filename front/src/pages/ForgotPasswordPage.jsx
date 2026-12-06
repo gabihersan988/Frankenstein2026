@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { useNavigate, Link } from 'react-router-dom';
-import { FiArrowLeft, FiKey, FiLoader } from 'react-icons/fi';
+import { FiArrowLeft, FiInfo, FiKey, FiLoader } from 'react-icons/fi';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -12,6 +12,7 @@ const ForgotPasswordPage = () => {
     const [emailError, setEmailError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const hasDemoNotice = Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
 
     const validateEmail = (value) => {
         const trimmed = value.trim();
@@ -55,6 +56,26 @@ const ForgotPasswordPage = () => {
                         Introduce tu correo electrónico registrado y te enviaremos las instrucciones de restablecimiento.
                     </p>
                 </div>
+
+                {hasDemoNotice && (
+                    <div
+                        role="note"
+                        className="mb-5 p-3.5 rounded-xl border border-brand-tint-border bg-brand-tint/60 text-xs sm:text-sm text-ink-secondary flex items-start gap-2.5"
+                    >
+                        <FiInfo size={16} className="text-brand-text shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-1.5">
+                            <p className="leading-relaxed">
+                                El envío de correos de recuperación no está disponible en esta demo. Puedes volver al login para usar la cuenta demo.
+                            </p>
+                            <Link
+                                to="/login"
+                                className="inline-flex items-center min-h-[44px] font-semibold text-brand-text hover:underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            >
+                                Volver al inicio de sesión demo
+                            </Link>
+                        </div>
+                    </div>
+                )}
 
                 <form noValidate onSubmit={handleSubmit} className="space-y-4">
                     <div>
