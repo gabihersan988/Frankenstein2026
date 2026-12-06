@@ -18,7 +18,9 @@ export const RegisterPage = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const { errors, isValid, isSubmitting } = formState;
-    const hasDemoNotice = Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
+    const hasDemoNotice =
+        import.meta.env.VITE_DEMO_MODE === 'true' ||
+        Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
 
     const onSubmit = async (data) => {
         setError('');

@@ -11,10 +11,11 @@ const getMeController = async (req, res, next) => {
             status: 'ok',
             /* data: user, */
             data: {
-                register_id, 
+                register_id,
                 email,
                 usernameOfRegister,
-                created_at
+                created_at,
+                isDemoReadOnly: Boolean(req.isDemoReadOnly),
             }
         });
     } catch (error) {

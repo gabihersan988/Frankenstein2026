@@ -12,7 +12,9 @@ const ForgotPasswordPage = () => {
     const [emailError, setEmailError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-    const hasDemoNotice = Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
+    const hasDemoNotice =
+        import.meta.env.VITE_DEMO_MODE === 'true' ||
+        Boolean(import.meta.env.VITE_DEMO_EMAIL?.trim());
 
     const validateEmail = (value) => {
         const trimmed = value.trim();

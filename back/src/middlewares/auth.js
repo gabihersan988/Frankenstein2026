@@ -1,7 +1,11 @@
 import jwt from 'jsonwebtoken';
 import { generateError } from '../helpers/generateError.js';
-const authUser = (req, res, next) => {
+import {
+    isBlockedDemoWriteRequest,
+    isDemoAccountUserId,
+} from '../helpers/demoReadOnly.js';
 
+const authUser = async (req, res, next) => {
     try {
         const { authorization } = req.headers;
 
@@ -14,15 +18,25 @@ const authUser = (req, res, next) => {
             token = jwt.verify(authorization, process.env.SECRET, {
                 algorithms: ['HS256'],
             });
-            //console.log('token: ', token);
         } catch {
             throw generateError('token no válido', 401);
         }
+
         // Metemos la id del token en la request para usarla en el controlador
         req.userId = token.id;
+        req.isDemoReadOnly =
+            Boolean(token.demoReadOnly) || (await isDemoAccountUserId(token.id));
 
-        next(); 
+        if (req.isDemoReadOnly && isBlockedDemoWriteRequest(req)) {
+            return res.status(403).send({
+                status: 'error',
+                code: 'DEMO_READ_ONLY',
+                message:
+                    'Modo demo de solo lectura: las acciones de creación, edición y borrado están deshabilitadas.',
+            });
+        }
 
+        next();
     } catch (error) {
         next(error);
     }

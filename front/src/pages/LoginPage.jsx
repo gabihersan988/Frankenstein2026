@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
-import { loginUserService } from '../services';
+import { demoLoginService, loginUserService } from '../services';
 import { AuthContext } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { loginSchema } from '../../schemas/loginSchema';
@@ -15,35 +15,36 @@ import {
 } from 'react-icons/fi';
 
 export const LoginPage = () => {
-    const { register, handleSubmit, setValue, formState } = useForm({
+    const { register, handleSubmit, formState } = useForm({
         mode: 'onTouched',
         resolver: zodResolver(loginSchema),
     });
 
     const [error, setError] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [demoLoading, setDemoLoading] = useState(false);
 
     const { errors, isValid, isSubmitting } = formState;
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    const demoEmail = import.meta.env.VITE_DEMO_EMAIL?.trim();
-    const demoPassword = import.meta.env.VITE_DEMO_PASSWORD;
-    const hasDemoAccess = Boolean(demoEmail && demoPassword);
+    const hasDemoAccess = import.meta.env.VITE_DEMO_MODE === 'true';
 
-    const handleFillDemo = () => {
-        if (!hasDemoAccess) return;
+    const handleDemoLogin = async () => {
+        if (!hasDemoAccess || demoLoading) return;
         setError('');
-        setValue('email', demoEmail, {
-            shouldValidate: true,
-            shouldDirty: true,
-            shouldTouch: true,
-        });
-        setValue('register_password', demoPassword, {
-            shouldValidate: true,
-            shouldDirty: true,
-            shouldTouch: true,
-        });
+        setDemoLoading(true);
+        try {
+            const token = await demoLoginService();
+            login(token);
+            navigate('/');
+            toast.success('Sesión demo de solo lectura iniciada');
+        } catch (err) {
+            setError(err.message);
+            toast.error(err.message);
+        } finally {
+            setDemoLoading(false);
+        }
     };
 
     const onSubmit = async (data) => {
@@ -201,10 +202,11 @@ export const LoginPage = () => {
                         </p>
                         <button
                             type="button"
-                            onClick={handleFillDemo}
+                            disabled={demoLoading}
+                            onClick={handleDemoLogin}
                             className="fk-btn-secondary text-xs sm:text-sm min-h-[44px] px-3.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
-                            Rellenar cuenta demo
+                            {demoLoading ? 'Accediendo...' : 'Explorar demo (solo lectura)'}
                         </button>
                     </div>
                 )}

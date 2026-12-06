@@ -102,6 +102,18 @@ export const loginUserService = async ({ email, register_password }) => {
     return json.data; //devuelve el token
 };
 
+export const demoLoginService = async () => {
+    const response = await fetch(`${import.meta.env.VITE_BASE_URL}/demo-login`, {
+        method: 'POST',
+    });
+    const json = await response.json();
+
+    if (!response.ok) {
+        throw new Error(json.message || 'Acceso demo no disponible');
+    }
+    return json.data;
+};
+
 // * ----------------------------------------------------------------
 export const sendProjectService = async ({ data, token }) => {
     //console.log('hola');

@@ -37,6 +37,12 @@ services:
         sync: false
       - key: MEDIA_PUBLIC_URL
         sync: false
+      - key: DEMO_PUBLIC_ACCESS
+        value: "true"
+      - key: DEMO_READONLY_MODE
+        value: "true"
+      - key: DEMO_ACCOUNT_EMAIL
+        value: demo@frankenstein.dev
 
   - type: web
     name: frankenstein-front
@@ -51,7 +57,5 @@ services:
     envVars:
       - key: VITE_BASE_URL
         sync: false
-      - key: VITE_DEMO_EMAIL
-        sync: false
-      - key: VITE_DEMO_PASSWORD
-        sync: false
+      - key: VITE_DEMO_MODE
+        value: "true"

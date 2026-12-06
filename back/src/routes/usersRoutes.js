@@ -1,6 +1,7 @@
 import express from 'express';
 import { registerNewUserController } from '../controllers/users/registerNewUserController.js';
 import { loginUserController } from '../controllers/users/loginUserController.js';
+import { demoLoginController } from '../controllers/users/demoLoginController.js';
 import forgotPasswordController from '../controllers/users/forgotPasswordController.js';
 import getResetPasswordController from '../controllers/users/getResetPasswordController.js';
 import updatePasswordController from '../controllers/users/updatePasswordController.js';
@@ -32,6 +33,8 @@ const router = express.Router();
 router.post('/register', registerLimiter, registerNewUserController);
 
 router.post('/login', loginLimiter, loginUserController);
+
+router.post('/demo-login', loginLimiter, demoLoginController);
 
 //* get info user for React Context:
 router.get('/user', authUser, getMeController);
