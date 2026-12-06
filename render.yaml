@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: frankenstein-back
+    runtime: docker
+    rootDir: back
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: PG_CONNECTION_TIMEOUT_MS
+        value: "10000"
+      - key: PG_IDLE_TIMEOUT_MS
+        value: "30000"
+      - key: PG_POOL_MAX
+        value: "10"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET
+        sync: false
+      - key: PORTFRONT
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: MEDIA_PUBLIC_URL
+        sync: false
+
+  - type: web
+    name: frankenstein-front
+    runtime: static
+    rootDir: front
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_BASE_URL
+        sync: false
+      - key: VITE_DEMO_EMAIL
+        sync: false
+      - key: VITE_DEMO_PASSWORD
+        sync: false

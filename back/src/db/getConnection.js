@@ -47,7 +47,12 @@ const prepareSql = (sql) => {
     return pgSql;
 };
 
-const createPoolInstance = () => {
+const parsePoolNumber = (rawValue, fallback) => {
+    const parsed = Number(rawValue);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
+export const createPoolInstance = () => {
     const {
         DATABASE_URL,
         PGHOST,
@@ -60,7 +65,16 @@ const createPoolInstance = () => {
         MYSQL_PASSWORD,
         MYSQL_DATABASE,
         PGSSLMODE,
+        PG_CONNECTION_TIMEOUT_MS,
+        PG_IDLE_TIMEOUT_MS,
+        PG_POOL_MAX,
     } = process.env;
+
+    const poolOptions = {
+        max: parsePoolNumber(PG_POOL_MAX, 10),
+        idleTimeoutMillis: parsePoolNumber(PG_IDLE_TIMEOUT_MS, 30000),
+        connectionTimeoutMillis: parsePoolNumber(PG_CONNECTION_TIMEOUT_MS, 10000),
+    };
 
     if (DATABASE_URL) {
         const isLocal =
@@ -68,6 +82,7 @@ const createPoolInstance = () => {
             DATABASE_URL.includes('127.0.0.1') ||
             DATABASE_URL.includes('@db:');
         return new Pool({
+            ...poolOptions,
             connectionString: DATABASE_URL,
             ssl:
                 PGSSLMODE === 'disable' || isLocal
@@ -77,6 +92,7 @@ const createPoolInstance = () => {
     }
 
     return new Pool({
+        ...poolOptions,
         host: PGHOST || MYSQL_HOST || 'localhost',
         port: Number(PGPORT || 5432),
         user: PGUSER || MYSQL_USER || 'postgres',
@@ -95,6 +111,12 @@ const getConnection = async () => {
             if (!poolPromise) {
                 poolPromise = (async () => {
                     pool = createPoolInstance();
+                    pool.on('error', (err) => {
+                        console.error(
+                            'Error inesperado en cliente inactivo de PostgreSQL:',
+                            err?.message || err
+                        );
+                    });
                     await pool.query(CREATE_TABLES_SQL);
 
                     wrapper = {

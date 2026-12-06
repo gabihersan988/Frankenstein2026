@@ -6,6 +6,7 @@ import cors from 'cors';
 
 import routes from './src/routes/index.js';
 import { MAX_IMAGE_BYTES } from './src/helpers/saveImageUpload.js';
+import { uploadsRequestHandler } from './src/helpers/imageStorage.js';
 
 const { PORT, PORTFRONT, CORS_ORIGINS } = process.env;
 
@@ -42,7 +43,12 @@ const corsOptions = {
 
 const app = express();
 
-app.set('trust proxy', 1);
+const rawTrustProxy = process.env.TRUST_PROXY;
+const trustProxy =
+    rawTrustProxy !== undefined && rawTrustProxy !== '' && !Number.isNaN(Number(rawTrustProxy))
+        ? Number(rawTrustProxy)
+        : 1;
+app.set('trust proxy', trustProxy);
 app.disable('x-powered-by');
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -78,9 +84,12 @@ app.use(morgan('dev'));
 app.use(express.urlencoded({ extended: false }));
 app.set('view engine', 'ejs');
 
-app.use('/uploads', express.static('./uploads'));
+app.use('/uploads', uploadsRequestHandler);
 app.use(express.static('./uploads'));
 app.use(express.static('./public'));
+app.get('/health', (req, res) => {
+    res.status(200).send({ status: 'ok' });
+});
 app.use(routes);
 
 app.use((req, res) => {

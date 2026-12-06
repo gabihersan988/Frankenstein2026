@@ -1,8 +1,6 @@
-import path from 'node:path';
-import url from 'node:url';
 import sharp from 'sharp';
 import { nanoid } from 'nanoid';
-import { createPathIfNotExists } from './createpath.js';
+import { storeImageBuffer } from './imageStorage.js';
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_INPUT_PIXELS = 25_000_000; // 25 MP cap against decompression bombs
@@ -121,20 +119,22 @@ export const saveImageUpload = async (file, { width = 500 } = {}) => {
         throw createUploadError('Formato de imagen no soportado', 400);
     }
 
-    const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-    const uploadsDir = path.join(__dirname, '../../uploads');
-    await createPathIfNotExists(uploadsDir);
-
     const imageFileName = `${nanoid(24)}.jpg`;
-    const outputPath = path.join(uploadsDir, imageFileName);
 
     try {
-        await image
+        const processedBuffer = await image
             .rotate()
             .resize(width, null, { withoutEnlargement: true })
             .jpeg({ quality: 85 })
-            .toFile(outputPath);
-    } catch {
+            .toBuffer();
+
+        await storeImageBuffer(imageFileName, processedBuffer, {
+            contentType: 'image/jpeg',
+        });
+    } catch (err) {
+        if (err?.httpStatus) {
+            throw err;
+        }
         throw createUploadError('Error al procesar y guardar la imagen', 400);
     }
 
