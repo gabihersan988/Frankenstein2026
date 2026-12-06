@@ -35,7 +35,7 @@ export const Header = () => {
                 >
                     <img
                         src={logoSrc}
-                        className="h-6 lg:h-9 object-contain transition-transform group-hover:scale-105"
+                        className="h-8 sm:h-9 lg:h-10 object-contain transition-transform group-hover:scale-105"
                         alt="Frankenstein Logo"
                     />
                 </Link>
